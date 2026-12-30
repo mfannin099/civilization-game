@@ -12,38 +12,21 @@ the finished game, so teach as you go.
   to run it.
 - End each version with one small change I can try myself.
 - Keep the code simple and readable. Don't add features I didn't ask for.
-- Start a new branch for each version, named `branch-name-MM-DD-YYYY` using
-  today's date, e.g. `roll-dice-01-02-2027`.
+- Do all work on a branch, never directly on main. Start a new branch for each
+  version or change, named `branch-name-MM-DD-YYYY` using today's date, e.g.
+  `roll-dice-01-02-2027`.
 - Ask before you create a GitHub repo, push, or merge.
 
 ## The game
 
-Single player, 15 turns, highest score wins. Start with 3 dice and 2 food.
+The full rules are in `rules.md`, loaded here: @rules.md
 
-Each turn:
-
-1. Roll the dice. Faces: food, wood, stone, gold, science, any (my choice).
-2. Reroll any dice I choose, once.
-3. Collect the resources, plus any building bonuses.
-4. Feed my people: pay 1 food, plus 1 per house. Lose 1 point for each food I
-   can't pay.
-5. Build anything I can afford.
-
-Buildings:
-
-| Building | Cost            | Effect                                     |
-| -------- | --------------- | ------------------------------------------ |
-| Farm     | 2 wood          | +1 food every turn                         |
-| House    | 2 wood, 1 stone | +1 die, but +1 food to pay each turn       |
-| Library  | 2 stone, 1 gold | +1 science every turn                      |
-| Monument | 3 stone, 2 gold | 5 points                                   |
-
-Science has no use until version 7. These numbers are first guesses, so keep
-them easy to change.
+Keep the numbers easy to change. When a rule or number changes, update
+`rules.md` and `game.py` together.
 
 ## Versions
 
-1. Roll 3 dice and print the resources.
+1. Roll 2 dice and print the resource their total pays.
 2. Play 15 turns with resources that add up, including choosing what "any"
    becomes.
 3. Add buildings, with costs and effects stored as data.
@@ -57,6 +40,7 @@ them easy to change.
 
 ## Structure
 
+- `rules.md`: the rules in plain English, for players.
 - `game.py`: rules only. No pygame, print or input here.
 - `play_text.py`: terminal version.
 - `play_pygame.py`: visual version, added in version 6.
