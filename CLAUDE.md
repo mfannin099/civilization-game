@@ -24,6 +24,18 @@ The full rules are in `rules.md`, loaded here: @rules.md
 Keep the numbers easy to change. When a rule or number changes, update
 `rules.md` and `game.py` together.
 
+## Planned: bots
+
+The game is single player for now. Later it will most likely be one person
+against 1 to 3 bots (simulated players), so keep that easy to add:
+
+- `Player` holds what one player owns. `GameState` holds what everyone shares.
+- Loop over `state.players`, even while there is only one.
+- `game.py` never asks who is choosing. It takes the choice as an argument, so a
+  person or a bot can make it.
+
+Don't build the bots until I ask.
+
 ## Versions
 
 1. Roll 2 dice and print the resource their total pays.
