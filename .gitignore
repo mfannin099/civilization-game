@@ -1,0 +1,9 @@
+# Virtual environment: rebuilt on each machine, never shared
+.venv/
+
+# Files Python and pytest generate on their own
+__pycache__/
+.pytest_cache/
+
+# macOS folder settings
+.DS_Store
