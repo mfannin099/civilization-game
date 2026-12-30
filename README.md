@@ -12,3 +12,9 @@ rules and the version plan.
 python3 -m venv .venv
 source .venv/bin/activate
 ```
+
+## Play
+
+```bash
+python play_text.py
+```
