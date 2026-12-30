@@ -8,13 +8,15 @@ rules and the version plan.
 
 ## Setup
 
+Install [uv](https://docs.astral.sh/uv/), which manages Python and the project's
+packages:
+
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+brew install uv
 ```
 
 ## Play
 
 ```bash
-python play_text.py
+uv run play_text.py
 ```

@@ -1,4 +1,4 @@
-"""Play the game in the terminal. Run with: python play_text.py"""
+"""Play the game in the terminal. Run with: uv run play_text.py"""
 
 import game
 

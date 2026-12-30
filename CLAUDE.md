@@ -65,4 +65,5 @@ them easy to change.
 ## Setup
 
 - GitHub repo: https://github.com/mfannin099/civilization-game
-- Virtual environment: `.venv` (activate with `source .venv/bin/activate`)
+- Use uv, not `python -m venv` or pip. Run files with `uv run play_text.py` and
+  add packages with `uv add <package>`.
