@@ -176,6 +176,7 @@ LINE_WIDTH = 50
 # position is (from the left, from the top).
 WINDOW_SIZE = (1000, 720)
 FRAMES_PER_SECOND = 60
+SMALL_TEXT_SIZE = 20
 TEXT_SIZE = 24
 HEADING_SIZE = 34
 BIG_TEXT_SIZE = 48
@@ -183,8 +184,22 @@ LINE_HEIGHT = 25
 
 TURN_POSITION = (20, 20)
 BEST_POSITION = (492, 26)
-RESOURCES_POSITION = (20, 66)
-RESOURCE_WIDTH = 118
+
+# The row of boxes that shows your resources.
+RESOURCES_POSITION = (20, 50)
+RESOURCE_BOX_SIZE = (116, 38)
+RESOURCE_BOX_GAP = 6
+RESOURCE_BOX_COLOR = (40, 43, 54)
+RESOURCE_COLORS = {
+    "food": (140, 194, 100),
+    "wood": (185, 131, 80),
+    "stone": (174, 180, 191),
+    "gold": (242, 201, 76),
+    "science": (111, 168, 240),
+}
+SQUARE_SIZE = 0.75  # the colored square beside a number, compared to the text's height
+AMOUNT_GAP = 14  # the space between one amount and the next
+
 
 # The big button that moves the game along: roll the dice, end turn, start over.
 MAIN_BUTTON_POSITION = (670, 628)
@@ -243,15 +258,21 @@ TABS_POSITION = (770, 16)
 TAB_SIZE = (102, 34)
 TAB_GAP = 6
 
-PROMPT_POSITION = (670, 66)
-BUTTONS_POSITION = (670, 104)
-BUTTON_SIZE = (310, 36)
-BUTTON_GAP = 6
+# The building cards down the right side.
+BUILD_HEADING_POSITION = (670, 68)
+BUILD_CARDS_POSITION = (670, 96)
+BUILD_CARD_SIZE = (310, 58)
+BUILD_CARD_GAP = 6
+BUILD_CARD_COLOR = (62, 96, 150)
+CLOSED_CARD_COLOR = (52, 56, 68)
+CLOSED_CARD_ALPHA = 180  # how solid a card you can't use looks, from 0 to 255
+PRICE_LEFT = 134  # where the price starts on a card
 
-# The panel that counts your buildings.
-COUNTS_POSITION = (670, 464)
-COUNTS_COLUMN_WIDTH = 160
-COUNTS_ROWS = 4
+# The buttons in the tray when you can pick any resource.
+PICK_POSITION = (246, 574)
+PICK_BUTTON_SIZE = (68, 56)
+PICK_BUTTON_GAP = 6
+PICK_TEXT_COLOR = (30, 32, 40)
 
 RULES_POSITION = (20, 66)
 RULES_SIZE = (940, 634)
@@ -260,10 +281,11 @@ SCROLL_SPEED = 30
 
 # Colors are (red, green, blue), each from 0 to 255.
 BACKGROUND_COLOR = (30, 32, 40)
-BUTTON_COLOR = (62, 96, 150)
+TAB_COLOR = (62, 96, 150)
 OTHER_TAB_COLOR = (52, 56, 68)
 TEXT_COLOR = (240, 240, 240)
-DIM_TEXT_COLOR = (120, 124, 136)
+QUIET_TEXT_COLOR = (164, 170, 184)
+WARNING_TEXT_COLOR = (255, 132, 120)
 RULES_HEADING_COLOR = (250, 204, 110)
 SCROLLBAR_COLOR = (120, 130, 150)
 
