@@ -58,7 +58,8 @@ Don't build the bots until I ask.
 - `game.py`: rules only. No pygame, print or input here.
 - `play_text.py`: terminal version.
 - `play_pygame.py`: visual version, added in version 6.
-- `test_game.py`: tests, added in version 4.
+- `test_game.py`: tests for the rules. Run them with `uv run pytest`. Read numbers
+  from the tables in `game.py`, so changing a price doesn't break a test.
 
 ## Setup
 

@@ -80,6 +80,25 @@ def show_new_tiers(player, old_tiers):
             print(f"  *** SCIENCE {level}! {game.SCIENCE_TIERS[level]['text']}. ***")
 
 
+def feed_step(player):
+    """Feed the player's people and tell them if anyone went hungry."""
+    needed = game.food_needed(player)
+    short = game.feed(player)
+    if short:
+        lost = short * game.POINTS_LOST_PER_UNPAID_FOOD
+        print(f"  Your people need {needed} food. You're {short} short: -{lost} to your score")
+    else:
+        print(f"  Your people eat {needed} food")
+
+
+def show_score(player):
+    """Print where the player's points came from, then the total."""
+    print(f"  Points from buildings  {game.building_points(player):>4}")
+    print(f"  Points from science    {game.science_points(player):>4}")
+    print(f"  Points lost to hunger  {-game.hunger_points(player):>4}")
+    print(f"  Final score            {game.final_score(player):>4}")
+
+
 def take_turn(player):
     """Play one turn for the person at the keyboard."""
     old_tiers = game.reached_tiers(player)
@@ -98,6 +117,7 @@ def take_turn(player):
     if bonuses:
         print(f"  Your buildings make {describe(bonuses)}")
     show_new_tiers(player, old_tiers)
+    feed_step(player)
     show_player(player)
 
     build_step(player)
@@ -119,8 +139,7 @@ def main():
     show_heading("Game over")
     for player in state.players:
         show_player(player)
-        print(f"  Points from buildings: {game.building_points(player)}")
-        print(f"  Points from science: {game.science_points(player)}")
+        show_score(player)
 
 
 if __name__ == "__main__":

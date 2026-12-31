@@ -20,3 +20,9 @@ brew install uv
 ```bash
 uv run play_text.py
 ```
+
+## Test
+
+```bash
+uv run pytest
+```

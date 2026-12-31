@@ -5,17 +5,14 @@ points as you can.
 
 You start with 2 food and nothing else.
 
-> **Not in the game yet:** feeding your people and the final score. Both arrive in
-> version 4. Everything else here works now.
-
 ## Each turn
 
 1. **Setback:** once in a while, something bad happens.
 2. **Roll:** roll two six-sided dice and add them up.
 3. **Collect:** take 3 of the resource your total pays, plus whatever your
    buildings give you.
-4. **Feed your people** *(version 4)*: pay 1 food, plus 1 for each house. Lose 1
-   point for each food you can't pay.
+4. **Feed your people:** pay 1 food, plus 1 for each house. Lose 1 point for each
+   food you can't pay.
 5. **Build:** buy as many buildings as you can afford.
 
 ## What the dice pay
@@ -31,19 +28,18 @@ You start with 2 food and nothing else.
 
 ## Buildings
 
-| Building     | Cost            | You must own      | What it does            |
-| ------------ | --------------- | ----------------- | ----------------------- |
-| Farm         | 2 wood          |                   | +1 food every turn      |
-| House        | 2 wood, 1 stone |                   | +1 to what each roll pays |
-| Library      | 4 stone, 1 gold |                   | +2 science every turn   |
-| Stone quarry | 3 wood          | 2 farms, 3 houses | +2 stone every turn     |
-| Gold mine    | 3 wood, 2 stone | 4 farms, 7 houses | +2 gold every turn      |
-| Hall         | 4 wood, 1 gold  |                   | 2 points                |
-| Monument     | 6 stone, 4 gold |                   | 5 points                |
+| Building     | Cost            | You must own      | What it does                                      |
+| ------------ | --------------- | ----------------- | ------------------------------------------------- |
+| Farm         | 2 wood          |                   | +1 food every turn                                |
+| House        | 2 wood, 1 stone |                   | +1 to what each roll pays, but needs 1 food every turn |
+| Library      | 4 stone, 1 gold |                   | +2 science every turn                             |
+| Stone quarry | 3 wood          | 2 farms, 3 houses | +2 stone every turn                               |
+| Gold mine    | 3 wood, 2 stone | 4 farms, 7 houses | +2 gold every turn                                |
+| Hall         | 4 wood, 1 gold  |                   | 2 points                                          |
+| Monument     | 6 stone, 4 gold |                   | 5 points                                          |
 
 - You can build several of the same kind.
 - A new building starts working on your next turn.
-- Each house is also one more food to pay every turn, from version 4.
 - You only need the farms and houses for a quarry or mine when you build it. You
   keep them, and losing one later doesn't matter.
 
@@ -73,5 +69,10 @@ nothing.
 
 ## Scoring
 
-Your score is the points from your buildings, plus 1 for each science level you
-reached. From version 4, you also lose 1 point for each food you couldn't pay.
+Add these up after turn 15:
+
+- the points from your buildings
+- plus 1 for each science level you reached
+- minus 1 for each food you couldn't pay during the game
+
+Leftover resources are worth nothing, and your score can go below zero.

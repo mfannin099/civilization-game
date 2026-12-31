@@ -5,6 +5,8 @@ from dataclasses import dataclass
 
 TOTAL_TURNS = 15
 STARTING_FOOD = 2
+FOOD_PER_TURN = 1
+POINTS_LOST_PER_UNPAID_FOOD = 1
 RESOURCES = ["food", "wood", "stone", "gold", "science"]
 
 DICE_PER_ROLL = 2
@@ -31,6 +33,7 @@ RESOURCE_FOR_TOTAL = {
 #   requires: buildings you must already own (you keep them)
 #   per_turn: resources it gives you every turn
 #   per_roll: how much it adds to what each roll pays
+#   food_needed: extra food your people need every turn
 #   points:   what it is worth at the end
 BUILDINGS = {
     "farm": {
@@ -38,6 +41,7 @@ BUILDINGS = {
         "requires": {},
         "per_turn": {"food": 1},
         "per_roll": 0,
+        "food_needed": 0,
         "points": 0,
     },
     "house": {
@@ -45,6 +49,7 @@ BUILDINGS = {
         "requires": {},
         "per_turn": {},
         "per_roll": 1,
+        "food_needed": 1,
         "points": 0,
     },
     "library": {
@@ -52,6 +57,7 @@ BUILDINGS = {
         "requires": {},
         "per_turn": {"science": 2},
         "per_roll": 0,
+        "food_needed": 0,
         "points": 0,
     },
     "monument": {
@@ -59,6 +65,7 @@ BUILDINGS = {
         "requires": {},
         "per_turn": {},
         "per_roll": 0,
+        "food_needed": 0,
         "points": 5,
     },
     "hall": {
@@ -66,6 +73,7 @@ BUILDINGS = {
         "requires": {},
         "per_turn": {},
         "per_roll": 0,
+        "food_needed": 0,
         "points": 2,
     },
     "stone quarry": {
@@ -73,6 +81,7 @@ BUILDINGS = {
         "requires": {"farm": 2, "house": 3},
         "per_turn": {"stone": 2},
         "per_roll": 0,
+        "food_needed": 0,
         "points": 0,
     },
     "gold mine": {
@@ -80,6 +89,7 @@ BUILDINGS = {
         "requires": {"farm": 4, "house": 7},
         "per_turn": {"gold": 2},
         "per_roll": 0,
+        "food_needed": 0,
         "points": 0,
     },
 }
@@ -128,10 +138,11 @@ STORM_HOUSES_LOST = 1
 
 @dataclass
 class Player:
-    """What one player owns: how many of each resource and building."""
+    """What one player owns, and how much food they have failed to pay."""
 
     resources: dict[str, int]
     buildings: dict[str, int]
+    unpaid_food: int = 0
 
 
 @dataclass
@@ -179,6 +190,16 @@ def building_points(player):
 def science_points(player):
     """Return the points a player gets for the science tiers they reached."""
     return POINTS_PER_TIER * len(reached_tiers(player))
+
+
+def hunger_points(player):
+    """Return the points a player loses for food they couldn't pay."""
+    return POINTS_LOST_PER_UNPAID_FOOD * player.unpaid_food
+
+
+def final_score(player):
+    """Return the player's score. It can be below zero."""
+    return building_points(player) + science_points(player) - hunger_points(player)
 
 
 # Science
@@ -272,6 +293,26 @@ def collect_bonuses(player):
     for resource, amount in bonuses.items():
         player.resources[resource] += amount
     return bonuses
+
+
+# Feeding
+
+
+def food_needed(player):
+    """Return how much food the player's people need each turn."""
+    needed = FOOD_PER_TURN
+    for name, count in player.buildings.items():
+        needed += building_settings(player, name)["food_needed"] * count
+    return needed
+
+
+def feed(player):
+    """Pay this turn's food. Return how much the player couldn't pay."""
+    needed = food_needed(player)
+    paid = min(needed, player.resources["food"])
+    player.resources["food"] -= paid
+    player.unpaid_food += needed - paid
+    return needed - paid
 
 
 # Building
