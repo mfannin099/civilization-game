@@ -43,8 +43,8 @@ Don't build the bots until I ask.
    becomes.
 3. Add buildings, with costs and effects stored as data. Show the points they are
    worth at the end.
-4. Add feeding, the reroll and the final score, with pytest tests. This is the
-   first complete game, played in the terminal.
+4. Add feeding and the final score, with pytest tests. This is the first complete
+   game, played in the terminal.
 5. Teach me pygame basics in a separate practice file: a window, a shape and a
    click.
 6. Build the pygame version of the game, reusing the same rules.

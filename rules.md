@@ -8,11 +8,10 @@ time. The numbers are first guesses and will change as we test the balance.
 ## Each turn
 
 1. **Roll** two six-sided dice and add them up.
-2. **Reroll** one or both dice if you like, once per turn.
-3. **Collect** 3 of the resource your total pays, plus any building bonuses.
-4. **Feed your people:** pay 1 food, plus 1 per house. Lose 1 point for each
+2. **Collect** 3 of the resource your total pays, plus any building bonuses.
+3. **Feed your people:** pay 1 food, plus 1 per house. Lose 1 point for each
    food you can't pay.
-5. **Build** anything you can afford.
+4. **Build** anything you can afford.
 
 ## What each total pays
 
@@ -24,8 +23,6 @@ time. The numbers are first guesses and will change as we test the balance.
 | 4 or 10 | 3 gold                        | 6 in 36, 17% |
 | 3 or 11 | 3 science                     | 4 in 36, 11% |
 | 2 or 12 | 3 of any one resource you pick | 2 in 36, 6%  |
-
-Chances are for a single roll, before any reroll.
 
 ## Buildings
 
