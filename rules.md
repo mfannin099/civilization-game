@@ -29,13 +29,17 @@ Chances are for a single roll, before any reroll.
 
 ## Buildings
 
-| Building | Cost            | Effect                                                |
-| -------- | --------------- | ----------------------------------------------------- |
-| Farm     | 2 wood          | +1 food every turn                                    |
-| House    | 2 wood, 1 stone | +1 to what each roll pays, but +1 food to pay each turn |
-| Library  | 2 stone, 1 gold | +1 science every turn                                 |
-| Monument | 3 stone, 2 gold | 5 points                                              |
-| Hall     | 4 wood          | 2 points                                              |
+| Building     | Cost            | Needs first         | Effect                                                  |
+| ------------ | --------------- | ------------------- | ------------------------------------------------------- |
+| Farm         | 2 wood          |                     | +1 food every turn                                      |
+| House        | 2 wood, 1 stone |                     | +1 to what each roll pays, but +1 food to pay each turn |
+| Library      | 2 stone, 1 gold |                     | +1 science every turn                                   |
+| Monument     | 3 stone, 2 gold |                     | 5 points                                                |
+| Hall         | 4 wood, 1 gold  |                     | 2 points                                                |
+| Stone quarry | 3 wood          | 2 farms, 3 houses   | +2 stone every turn                                     |
+| Gold mine    | 3 wood, 2 stone | 4 farms, 7 houses   | +2 gold every turn                                      |
+
+"Needs first" means you must already own those buildings. You keep them.
 
 You can build as many as you can afford, including several of the same kind. A
 building starts working on your next turn.

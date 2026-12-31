@@ -42,7 +42,7 @@ def ask_for_building(options):
     """Ask what to build. Return None if the player is finished."""
     print("  You can build:")
     for name in options:
-        print(f"    {name.ljust(10)}{describe(game.BUILDINGS[name]['cost'])}")
+        print(f"    {name.ljust(14)}{describe(game.BUILDINGS[name]['cost'])}")
     print()
     while True:
         choice = input("Build what? (Enter to finish) ").strip().lower()
@@ -55,7 +55,7 @@ def ask_for_building(options):
 
 def build_step(player):
     """Let the player build until they stop or can't afford anything."""
-    while options := game.affordable_buildings(player):
+    while options := game.available_buildings(player):
         choice = ask_for_building(options)
         if choice is None:
             return
@@ -88,6 +88,7 @@ def take_turn(player):
 
 def main():
     state = game.new_game()
+    print(f"You start with {game.STARTING_FOOD} food.")
 
     while not game.is_over(state):
         show_heading(f"Turn {state.turn} of {game.TOTAL_TURNS}")

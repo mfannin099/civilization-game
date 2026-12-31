@@ -28,39 +28,59 @@ RESOURCE_FOR_TOTAL = {
 
 # Change, add or remove a building here. Nothing else mentions them by name.
 #   cost:     what you pay once
+#   requires: buildings you must already own (you keep them)
 #   per_turn: resources it gives you every turn
 #   per_roll: how much it adds to what each roll pays
 #   points:   what it is worth at the end
 BUILDINGS = {
     "farm": {
         "cost": {"wood": 2},
+        "requires": {},
         "per_turn": {"food": 1},
         "per_roll": 0,
         "points": 0,
     },
     "house": {
         "cost": {"wood": 2, "stone": 1},
+        "requires": {},
         "per_turn": {},
         "per_roll": 1,
         "points": 0,
     },
     "library": {
         "cost": {"stone": 2, "gold": 1},
+        "requires": {},
         "per_turn": {"science": 1},
         "per_roll": 0,
         "points": 0,
     },
     "monument": {
         "cost": {"stone": 3, "gold": 2},
+        "requires": {},
         "per_turn": {},
         "per_roll": 0,
         "points": 5,
     },
     "hall": {
-        "cost": {"wood": 4},
+        "cost": {"wood": 4, "gold": 1},
+        "requires": {},
         "per_turn": {},
         "per_roll": 0,
         "points": 2,
+    },
+    "stone quarry": {
+        "cost": {"wood": 3},
+        "requires": {"farm": 2, "house": 3},
+        "per_turn": {"stone": 2},
+        "per_roll": 0,
+        "points": 0,
+    },
+    "gold mine": {
+        "cost": {"wood": 3, "stone": 2},
+        "requires": {"farm": 4, "house": 7},
+        "per_turn": {"gold": 2},
+        "per_roll": 0,
+        "points": 0,
     },
 }
 
@@ -157,15 +177,26 @@ def can_afford(player, building):
     return all(player.resources[resource] >= amount for resource, amount in cost.items())
 
 
-def affordable_buildings(player):
-    """Return the names of the buildings the player can pay for now."""
-    return [name for name in BUILDINGS if can_afford(player, name)]
+def is_unlocked(player, building):
+    """Return True if the player owns the buildings this one requires."""
+    requires = BUILDINGS[building]["requires"]
+    return all(player.buildings[name] >= count for name, count in requires.items())
+
+
+def can_build(player, building):
+    """Return True if the building is unlocked and the player can pay for it."""
+    return is_unlocked(player, building) and can_afford(player, building)
+
+
+def available_buildings(player):
+    """Return the names of the buildings the player can build now."""
+    return [name for name in BUILDINGS if can_build(player, name)]
 
 
 def build(player, building):
     """Pay for a building and add it to what the player owns."""
-    if not can_afford(player, building):
-        raise ValueError(f"Not enough resources to build a {building}")
+    if not can_build(player, building):
+        raise ValueError(f"The player can't build a {building} right now")
 
     for resource, amount in BUILDINGS[building]["cost"].items():
         player.resources[resource] -= amount
