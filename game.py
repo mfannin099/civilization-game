@@ -55,7 +55,7 @@ BUILDINGS = {
         "points": 0,
     },
     "monument": {
-        "cost": {"stone": 3, "gold": 2},
+        "cost": {"stone": 6, "gold": 4},
         "requires": {},
         "per_turn": {},
         "per_roll": 0,

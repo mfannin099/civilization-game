@@ -31,7 +31,7 @@ time. The numbers are first guesses and will change as we test the balance.
 | Farm         | 2 wood          |                     | +1 food every turn                                      |
 | House        | 2 wood, 1 stone |                     | +1 to what each roll pays, but +1 food to pay each turn |
 | Library      | 2 stone, 1 gold |                     | +1 science every turn                                   |
-| Monument     | 3 stone, 2 gold |                     | 5 points                                                |
+| Monument     | 6 stone, 4 gold |                     | 5 points                                                |
 | Hall         | 4 wood, 1 gold  |                     | 2 points                                                |
 | Stone quarry | 3 wood          | 2 farms, 3 houses   | +2 stone every turn                                     |
 | Gold mine    | 3 wood, 2 stone | 4 farms, 7 houses   | +2 gold every turn                                      |
