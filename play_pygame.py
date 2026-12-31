@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 import pygame
 
+import best_score
 import config
 import game
 import rules_page
@@ -36,6 +37,8 @@ class Table:
     lifespans: list = field(default_factory=list)
     falls: list = field(default_factory=list)
     year: float = 0
+    best: int = field(default_factory=best_score.load_best)
+    is_new_best: bool = False
     tab: str = "game"
     scroll: int = 0
 
@@ -130,6 +133,9 @@ def start_ending(table):
     table.lifespans = game.roll_lifespans(player)
     table.falls = game.fall_times(player, table.lifespans)
 
+    # Save now, so closing the window early can't lose a new best score.
+    table.is_new_best = best_score.save_if_best(game.years_lasted(player, table.lifespans))
+
     extra = game.extra_years(player)
     table.year = min(0, extra)
     if extra > 0:
@@ -151,6 +157,7 @@ def pass_time(table, seconds):
 
     if not table.falls and table.year >= game.years_lasted(table.player, table.lifespans):
         table.step = "over"
+        table.best = best_score.load_best()
         table.messages = score_lines(table)
 
 
@@ -170,6 +177,7 @@ def score_lines(table):
         f"Years from stored food: {game.food_years(player)}",
         f"Years lost to hunger: {game.hunger_years(player)}",
         f"Years your civilization lasted: {game.years_lasted(player, table.lifespans)}",
+        "NEW BEST!" if table.is_new_best else f"Your best: {table.best}",
     ]
 
 
@@ -285,6 +293,8 @@ def draw_top(screen, fonts, table):
         lasted = game.years_lasted(table.player, table.lifespans)
         heading = f"Year {min(max(0, int(table.year)), lasted)}"
     draw_text(screen, fonts["heading"], heading, config.TURN_POSITION)
+    if table.best:
+        draw_text(screen, fonts["text"], f"Years to beat: {table.best}", config.BEST_POSITION)
 
     left, top = config.RESOURCES_POSITION
     for name, amount in table.player.resources.items():

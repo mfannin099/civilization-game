@@ -7,3 +7,6 @@ __pycache__/
 
 # macOS folder settings
 .DS_Store
+
+# Your own best score
+best_score.txt

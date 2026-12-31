@@ -79,6 +79,8 @@ Don't build the bots until I ask.
   `BUILDING_SHAPES` in `config.py`.
 - `rules_page.py`: draws the Rules tab from `rules.md`. It understands headings,
   paragraphs, lists and tables.
+- `best_score.py`: saves the best score in `best_score.txt`, which stays off GitHub.
+  Tests are in `test_best_score.py`.
 - `test_game.py`: tests for the rules. Run them with `uv run pytest`. Read numbers
   from `config.py`, so changing a price doesn't break a test.
 

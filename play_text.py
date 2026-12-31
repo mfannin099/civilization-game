@@ -1,5 +1,6 @@
 """Play the game in the terminal. Run with: uv run play_text.py"""
 
+import best_score
 import config
 import game
 
@@ -95,7 +96,10 @@ def feed_step(player):
 
 
 def show_ending(player):
-    """Print each building falling, then how long the civilization lasted."""
+    """Print each building falling, then how long the civilization lasted.
+
+    Return the years it lasted.
+    """
     lifespans = game.roll_lifespans(player)
     for building, _, year in game.fall_times(player, lifespans):
         print(f"  Year {max(0, year)}: a {building} falls")
@@ -104,7 +108,18 @@ def show_ending(player):
     print(f"  Years from science      {game.science_years(player):>4}")
     print(f"  Years from stored food  {game.food_years(player):>4}")
     print(f"  Years lost to hunger    {-game.hunger_years(player):>4}")
-    print(f"  Years it lasted         {game.years_lasted(player, lifespans):>4}")
+    lasted = game.years_lasted(player, lifespans)
+    print(f"  Years it lasted         {lasted:>4}")
+    return lasted
+
+
+def show_best(lasted):
+    """Say if this is a new best score, or what the best one is."""
+    print()
+    if best_score.save_if_best(lasted):
+        print("  *** NEW BEST! ***")
+    else:
+        print(f"  Your best               {best_score.load_best():>4}")
 
 
 def take_turn(player):
@@ -134,6 +149,9 @@ def take_turn(player):
 def main():
     state = game.new_game()
     print(f"You start with {config.STARTING_FOOD} food.")
+    best = best_score.load_best()
+    if best:
+        print(f"Years to beat: {best}")
 
     while not game.is_over(state):
         show_heading(f"Turn {state.turn} of {game.total_turns(state)}")
@@ -147,7 +165,9 @@ def main():
     show_heading("The years go by")
     for player in state.players:
         show_player(player)
-        show_ending(player)
+        lasted = show_ending(player)
+        if player is state.players[0]:  # the person playing, not a bot
+            show_best(lasted)
 
 
 if __name__ == "__main__":
