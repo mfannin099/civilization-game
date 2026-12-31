@@ -117,6 +117,13 @@ def end_turn(table):
         start_turn(table)
 
 
+def start_over(table):
+    """Begin a new game with an empty town."""
+    table.state = game.new_game()
+    table.plots = empty_plots()
+    start_turn(table)
+
+
 def score_lines(player):
     """Return where the player's points came from, then the total."""
     return [
@@ -130,7 +137,7 @@ def score_lines(player):
 def update_plots(table):
     """Make the town match what the player owns.
 
-    A full town stops filling up, but the list below it still counts everything.
+    A full town stops filling up, but the buildings panel still counts everything.
     """
     plots = table.plots
     for name, count in table.player.buildings.items():
@@ -151,7 +158,7 @@ def get_choices(table):
         return config.RESOURCES
     if table.step == "build":
         return [*game.available_buildings(table.player), "end turn"]
-    return []
+    return ["start over"]
 
 
 def make_choice(table, choice):
@@ -160,15 +167,21 @@ def make_choice(table, choice):
         roll(table)
     elif table.step == "pick":
         collect(table, choice)
+    elif table.step == "over":
+        start_over(table)
     elif choice == "end turn":
         end_turn(table)
     else:
         build(table, choice)
 
 
-def button_rect(index):
-    """Return where a button goes. The first one is at the top."""
-    left, top = config.BUTTONS_POSITION
+def button_rect(step, index):
+    """Return where a button goes. The first one is at the top.
+
+    "Start over" sits under the score instead, so clicking "End turn" twice by
+    accident can't skip the score.
+    """
+    left, top = config.START_OVER_POSITION if step == "over" else config.BUTTONS_POSITION
     width, height = config.BUTTON_SIZE
     return pygame.Rect(left, top + index * (height + config.BUTTON_GAP), width, height)
 
@@ -176,7 +189,7 @@ def button_rect(index):
 def clicked_choice(table, position):
     """Return the choice whose button is at `position`, or None."""
     for index, choice in enumerate(get_choices(table)):
-        if button_rect(index).collidepoint(position):
+        if button_rect(table.step, index).collidepoint(position):
             return choice
     return None
 
@@ -204,9 +217,9 @@ def handle_click(table, position):
 # Drawing
 
 
-def draw_text(screen, font, text, position):
+def draw_text(screen, font, text, position, color=config.TEXT_COLOR):
     """Draw one line of text with its top left corner at `position`."""
-    screen.blit(font.render(text, True, config.TEXT_COLOR), position)
+    screen.blit(font.render(text, True, color), position)
 
 
 def draw_top(screen, fonts, table):
@@ -234,7 +247,7 @@ def draw_buttons(screen, fonts, table):
     """Draw the question for this step and a button for each answer."""
     draw_text(screen, fonts["text"], PROMPTS[table.step], config.PROMPT_POSITION)
     for index, choice in enumerate(get_choices(table)):
-        rect = button_rect(index)
+        rect = button_rect(table.step, index)
         label = choice.capitalize()
         if choice in config.BUILDINGS:
             label += f": {describe(config.BUILDINGS[choice]['cost'])}"
@@ -242,13 +255,24 @@ def draw_buttons(screen, fonts, table):
         draw_text(screen, fonts["text"], label, (rect.x + 10, rect.y + 10))
 
 
-def draw_messages(screen, fonts, table):
-    """Draw what the player owns, then the latest messages."""
-    owned = [f"{name} x{count}" for name, count in table.player.buildings.items() if count > 0]
-    if owned:
-        text = f"Buildings: {', '.join(owned)}"
-        draw_text(screen, fonts["text"], text, config.BUILDINGS_POSITION)
+def draw_counts(screen, fonts, table):
+    """Draw how many buildings the player has, in total and of each kind."""
+    buildings = table.player.buildings
+    left, top = config.COUNTS_POSITION
+    total = sum(buildings.values())
+    draw_text(screen, fonts["text"], f"Your buildings: {total}", (left, top))
+    for index, (name, count) in enumerate(buildings.items()):
+        column, row = divmod(index, config.COUNTS_ROWS)
+        position = (
+            left + column * config.COUNTS_COLUMN_WIDTH,
+            top + (row + 1.5) * config.LINE_HEIGHT,
+        )
+        color = config.TEXT_COLOR if count > 0 else config.DIM_TEXT_COLOR
+        draw_text(screen, fonts["text"], f"{name.capitalize()}: {count}", position, color)
 
+
+def draw_messages(screen, fonts, table):
+    """Draw the latest messages."""
     left, top = config.MESSAGES_POSITION
     for message in table.messages[-config.MESSAGES_SHOWN :]:
         draw_text(screen, fonts["text"], message, (left, top))
@@ -265,6 +289,7 @@ def draw(screen, fonts, rules, table):
         draw_top(screen, fonts, table)
         town.draw_town(screen, table.plots)
         draw_buttons(screen, fonts, table)
+        draw_counts(screen, fonts, table)
         draw_messages(screen, fonts, table)
     pygame.display.flip()
 
