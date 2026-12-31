@@ -65,6 +65,14 @@ def build_step(player):
         show_player(player)
 
 
+def suffer_setback(player, setback):
+    """Apply a setback to the player and tell them what it cost."""
+    lost = game.apply_setback(player, setback)
+    print()
+    print(f"  *** {setback.upper()}! You lose {describe(lost) or 'nothing'}. ***")
+    print()
+
+
 def take_turn(player):
     """Play one turn for the person at the keyboard."""
     input("Press Enter to roll ")
@@ -92,7 +100,10 @@ def main():
 
     while not game.is_over(state):
         show_heading(f"Turn {state.turn} of {game.TOTAL_TURNS}")
+        setback = game.roll_setback()
         for player in state.players:
+            if setback:
+                suffer_setback(player, setback)
             take_turn(player)
         game.end_turn(state)
 

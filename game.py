@@ -84,6 +84,14 @@ BUILDINGS = {
     },
 }
 
+# The chance of each setback, every turn. At most one happens per turn.
+SETBACK_CHANCES = {
+    "famine": 1 / 15,
+    "storm": 1 / 20,
+    "earthquake": 1 / 50,
+}
+STORM_HOUSES_LOST = 1
+
 
 @dataclass
 class Player:
@@ -130,6 +138,39 @@ def is_over(state):
 def building_points(player):
     """Return the points a player's buildings are worth."""
     return sum(BUILDINGS[name]["points"] * count for name, count in player.buildings.items())
+
+
+# Setbacks
+
+
+def roll_setback():
+    """Return the name of this turn's setback, or None if nothing happens."""
+    names = [*SETBACK_CHANCES, None]
+    chances = [*SETBACK_CHANCES.values(), 1 - sum(SETBACK_CHANCES.values())]
+    return random.choices(names, chances)[0]
+
+
+def apply_setback(player, setback):
+    """Take away what the setback costs the player. Return what they lost."""
+    if setback == "famine":
+        lost = player.resources["food"] // 2
+        player.resources["food"] -= lost
+        return {"food": lost} if lost else {}
+
+    if setback == "storm":
+        lost = min(STORM_HOUSES_LOST, player.buildings["house"])
+        player.buildings["house"] -= lost
+        return {"house": lost} if lost else {}
+
+    if setback == "earthquake":
+        owned = [name for name, count in player.buildings.items() for _ in range(count)]
+        if not owned:
+            return {}
+        building = random.choice(owned)
+        player.buildings[building] -= 1
+        return {building: 1}
+
+    raise ValueError(f"Unknown setback: {setback}")
 
 
 # Rolling and collecting

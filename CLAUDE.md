@@ -42,13 +42,14 @@ Don't build the bots until I ask.
 2. Play 15 turns with resources that add up, including choosing what "any"
    becomes.
 3. Add buildings, with costs and effects stored as data. Show the points they are
-   worth at the end.
+   worth at the end. Setbacks (famine, storm, earthquake) come right after this
+   version.
 4. Add feeding and the final score, with pytest tests. This is the first complete
    game, played in the terminal.
 5. Teach me pygame basics in a separate practice file: a window, a shape and a
    click.
 6. Build the pygame version of the game, reusing the same rules.
-7. Extras we choose together, such as ages unlocked by science, random events, a
+7. Extras we choose together, such as ages unlocked by science, good events, a
    map, or bots to test balance.
 
 ## Planned: science upgrades

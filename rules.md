@@ -7,11 +7,25 @@ time. The numbers are first guesses and will change as we test the balance.
 
 ## Each turn
 
-1. **Roll** two six-sided dice and add them up.
-2. **Collect** 3 of the resource your total pays, plus any building bonuses.
-3. **Feed your people:** pay 1 food, plus 1 per house. Lose 1 point for each
+1. **Setback:** once in a while, something bad happens. See the table below.
+2. **Roll** two six-sided dice and add them up.
+3. **Collect** 3 of the resource your total pays, plus any building bonuses.
+4. **Feed your people:** pay 1 food, plus 1 per house. Lose 1 point for each
    food you can't pay.
-4. **Build** anything you can afford.
+5. **Build** anything you can afford.
+
+## Setbacks
+
+| Setback    | Chance each turn | What you lose                            |
+| ---------- | ---------------- | ---------------------------------------- |
+| Famine     | 1 in 15          | Half your food, rounded down             |
+| Storm      | 1 in 20          | 1 house                                  |
+| Earthquake | 1 in 50          | 1 building, picked at random from all you own |
+
+- At most one setback happens per turn, before you roll.
+- If you have nothing to lose, nothing happens.
+- Losing farms or houses doesn't take away a stone quarry or gold mine you have
+  already built.
 
 ## What each total pays
 
