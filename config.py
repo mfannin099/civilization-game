@@ -292,11 +292,12 @@ SCROLLBAR_COLOR = (120, 130, 150)
 # The town. A tile is a square of land, which looks like a diamond on the screen.
 TOWN_POSITION = (20, 90)
 TOWN_SIZE = (604, 400)
-TOWN_COLUMNS = 7
-TOWN_ROWS = 6
-TOWN_TOP_CORNER = (280, 74)
-TILE_WIDTH = 90
-TILE_HEIGHT = 45
+TOWN_CENTER = (302, 220)  # the middle of the land, inside the town's picture
+LAND_WIDTH = 585  # the land always fills this, so more tiles means smaller ones
+TILE_HEIGHT = 0.5  # how tall a tile looks, compared to its width
+TOWN_COLUMNS = 4  # the board you start with. It grows by a ring whenever it's full
+TOWN_ROWS = 3
+GROW_SECONDS = 0.6  # how long it takes to zoom out after growing
 LAND_THICKNESS = 0.35
 GRASS_COLORS = [(118, 166, 88), (110, 158, 82)]
 SOIL_COLOR = (138, 102, 72)

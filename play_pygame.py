@@ -36,8 +36,8 @@ class Card:
 
 
 def empty_plots():
-    """Return a list with nothing built on any of the town's tiles."""
-    return [None] * (config.TOWN_COLUMNS * config.TOWN_ROWS)
+    """Return a list with nothing built on any tile of the starting board."""
+    return [None] * len(town.all_tiles(0))
 
 
 @dataclass
@@ -47,6 +47,8 @@ class Table:
     state: game.GameState
     step: str = "roll"
     plots: list = field(default_factory=empty_plots)
+    rings: int = 0  # how many times the board has grown
+    zoom: float = 0  # follows `rings`, but takes a moment to catch up
     dice: list = field(default_factory=list)
     lines: list = field(default_factory=list)  # (style, content) for each line in the tray
     cards: list = field(default_factory=list)  # the first one is showing
@@ -198,8 +200,9 @@ def start_ending(table):
 
 
 def pass_time(table, seconds):
-    """Move everything that changes by itself: the dice, the cards and the years."""
+    """Move everything that changes by itself: dice, cards, years and the zoom."""
     table.wait = max(0, table.wait - seconds)
+    table.zoom = min(table.rings, table.zoom + seconds / config.GROW_SECONDS)
     if table.step == "rolling" and table.wait == 0:
         land(table)
 
@@ -219,8 +222,7 @@ def pass_years(table, seconds):
         table.lines = [("big", "The years go by..."), ("normal", describe_event(event))]
         for building in event.fallen:
             game.lose_building(table.player, building.name)
-            if building in table.fall_plots:
-                table.plots[table.fall_plots[building]] = None
+            table.plots[table.fall_plots[building]] = None
         if event.cause != "age":
             # Stop here, so the years wait until this card has gone.
             title = f"{event.cause.capitalize()}!"
@@ -238,6 +240,8 @@ def start_over(table):
     """Begin a new game with an empty town."""
     table.state = game.new_game()
     table.plots = empty_plots()
+    table.rings = 0
+    table.zoom = 0
     start_turn(table)
 
 
@@ -272,15 +276,14 @@ def match_plots(plots, events):
     """Return which plot each falling building stands on.
 
     The last buildings to fall get the plots nearest the middle, so the town
-    shrinks inwards. In a very full town, the first to fall may have no plot.
+    shrinks inwards.
     """
     free = list(plots)
     matches = {}
     for event in reversed(events):
         for building in event.fallen:
-            if building.name in free:
-                matches[building] = free.index(building.name)
-                free[matches[building]] = None
+            matches[building] = free.index(building.name)
+            free[matches[building]] = None
     return matches
 
 
@@ -289,22 +292,22 @@ def fading_plot(table):
     for event in table.events:
         for building in event.fallen:
             has_started = building.fades_from is not None and building.fades_from <= table.year
-            if has_started and building in table.fall_plots:
+            if has_started:
                 faded = (table.year - building.fades_from) / building.lifespan
                 return table.fall_plots[building], faded
     return None
 
 
 def update_plots(table):
-    """Make the town match what the player owns.
-
-    A full town stops filling up, but the buildings panel still counts everything.
-    """
+    """Make the town match what the player owns, growing the board if it's full."""
     plots = table.plots
     for name, count in table.player.buildings.items():
         while plots.count(name) > count:
             plots[last_plot(plots, name)] = None
-        while plots.count(name) < count and None in plots:
+        while plots.count(name) < count:
+            if None not in plots:
+                table.rings += 1
+                plots += [None] * len(town.ring_tiles(table.rings))
             plots[plots.index(None)] = name
 
 
@@ -630,7 +633,7 @@ def draw(screen, fonts, rules, table):
         rules_page.draw_rules(screen, rules, table.scroll)
     else:
         draw_top(screen, fonts, table)
-        town.draw_town(screen, table.plots, fading_plot(table))
+        town.draw_town(screen, table.plots, table.rings, table.zoom, fading_plot(table))
         draw_main_button(screen, fonts, table)
         draw_build_cards(screen, fonts, table)
         draw_tray(screen, fonts, table)
