@@ -178,15 +178,65 @@ WINDOW_SIZE = (1000, 720)
 FRAMES_PER_SECOND = 60
 TEXT_SIZE = 24
 HEADING_SIZE = 34
+BIG_TEXT_SIZE = 48
 LINE_HEIGHT = 25
 
 TURN_POSITION = (20, 20)
 BEST_POSITION = (492, 26)
 RESOURCES_POSITION = (20, 66)
 RESOURCE_WIDTH = 118
-MESSAGES_POSITION = (20, 490)
-MESSAGES_SHOWN = 8
-START_OVER_POSITION = (20, 676)
+
+# The big button that moves the game along: roll the dice, end turn, start over.
+MAIN_BUTTON_POSITION = (670, 628)
+MAIN_BUTTON_SIZE = (310, 72)
+MAIN_BUTTON_COLOR = (242, 201, 76)
+MAIN_BUTTON_TEXT_COLOR = (51, 41, 10)
+RESTING_BUTTON_COLOR = (62, 60, 54)
+RESTING_BUTTON_TEXT_COLOR = (150, 146, 130)
+REST_SECONDS = 0.3  # buttons ignore clicks for this long, so a double-click counts once
+
+# The tray under the town. It shows the dice and what they brought.
+TRAY_POSITION = (20, 500)
+TRAY_SIZE = (604, 200)
+TRAY_COLOR = (40, 43, 54)
+TRAY_TEXT_TOP = 516
+TRAY_LEFT = 40  # where text starts when there are no dice
+TRAY_RIGHT = 246  # where text starts beside the dice
+
+DICE_POSITION = (40, 564)
+DIE_SIZE = 72
+DIE_GAP = 28
+DIE_COLOR = (246, 241, 228)
+BLANK_DIE_COLOR = (58, 62, 76)
+DOT_COLOR = (42, 44, 54)
+ROLL_SECONDS = 0.7  # how long the dice tumble
+SECONDS_PER_FLIP = 0.08  # how often a tumbling die shows a new face
+DIE_SPIN = 500  # degrees per second
+
+# How each kind of line in the tray looks.
+LINE_STYLES = {
+    "big": {"font": "big", "color": (240, 240, 240), "height": 46},
+    "normal": {"font": "text", "color": (240, 240, 240), "height": 26},
+    "quiet": {"font": "text", "color": (164, 170, 184), "height": 26},
+    "good": {"font": "text", "color": (250, 204, 110), "height": 26},
+    "warning": {"font": "text", "color": (255, 132, 120), "height": 26},
+}
+
+# The cards that announce something. One that waits for OK covers the middle of the
+# town. The others sit just above it and fade away by themselves.
+CARD_SIZE = (460, 200)
+CARD_TOP = 200
+SMALL_CARD_SIZE = (460, 76)
+SMALL_CARD_TOP = 94
+CARD_SECONDS = 2.5
+CARD_FADE_SECONDS = 0.5
+CARD_COLORS = {
+    "bad": {"back": (90, 31, 36), "edge": (232, 104, 95), "text": (255, 236, 232)},
+    "good": {"back": (84, 68, 24), "edge": (242, 201, 76), "text": (255, 246, 220)},
+    "calm": {"back": (52, 56, 68), "edge": (120, 130, 150), "text": (240, 240, 240)},
+}
+OK_BUTTON_SIZE = (150, 48)
+DIMMED = 150  # how dark the rest of the window gets, from 0 to 255
 
 TABS = ["game", "rules"]
 TABS_POSITION = (770, 16)
@@ -199,7 +249,7 @@ BUTTON_SIZE = (310, 36)
 BUTTON_GAP = 6
 
 # The panel that counts your buildings.
-COUNTS_POSITION = (670, 490)
+COUNTS_POSITION = (670, 464)
 COUNTS_COLUMN_WIDTH = 160
 COUNTS_ROWS = 4
 

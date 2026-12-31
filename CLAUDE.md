@@ -79,6 +79,7 @@ Don't build the bots until I ask.
   `config.py`.
 - `town.py`: draws the 3D town for `play_pygame.py`. Each building's shape is in
   `BUILDING_SHAPES` in `config.py`.
+- `dice_art.py`: draws the dice for `play_pygame.py`, including the tumbling.
 - `rules_page.py`: draws the Rules tab from `rules.md`. It understands headings,
   paragraphs, lists and tables.
 - `best_score.py`: saves the best score in `best_score.txt`, which stays off GitHub.

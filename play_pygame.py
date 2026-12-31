@@ -6,19 +6,35 @@ import pygame
 
 import best_score
 import config
+import dice_art
 import game
 import rules_page
 import town
-from play_text import describe, describe_event
+from play_text import describe, describe_event, describe_fallen
 
-# The question to show at each step of a turn.
-PROMPTS = {
-    "roll": "Time to roll",
+# What the big button says at each step, and the steps where you can click it.
+# It's hidden while the years go by, because there's nothing to press.
+MAIN_BUTTON_TEXT = {
+    "roll": "Roll the dice",
+    "rolling": "Rolling...",
     "pick": "Pick a resource",
-    "build": "Build something?",
-    "ending": "The years go by...",
-    "over": "Game over",
+    "build": "End turn",
+    "over": "Start over",
 }
+MAIN_BUTTON_STEPS = ["roll", "build", "over"]
+
+# The question above the list of choices, at the steps that have one.
+QUESTIONS = {"pick": "Pick a resource", "build": "Build something?"}
+
+
+@dataclass
+class Card:
+    """An announcement on top of the town."""
+
+    title: str
+    text: str
+    kind: str  # "bad", "good" or "calm", which picks its colors
+    seconds: float | None = config.CARD_SECONDS  # None means it waits for OK
 
 
 def empty_plots():
@@ -33,7 +49,10 @@ class Table:
     state: game.GameState
     step: str = "roll"
     plots: list = field(default_factory=empty_plots)
-    messages: list = field(default_factory=list)
+    dice: list = field(default_factory=list)
+    lines: list = field(default_factory=list)  # (style, text) for each line in the tray
+    cards: list = field(default_factory=list)  # the first one is showing
+    wait: float = 0  # seconds until the buttons work again
     ending: game.Ending | None = None
     events: list = field(default_factory=list)  # what is still to come in the ending
     fall_plots: dict = field(default_factory=dict)
@@ -48,29 +67,47 @@ class Table:
         """The person at the screen. Any other players would be bots."""
         return self.state.players[0]
 
+    @property
+    def is_blocked(self):
+        """True while a card is waiting for OK."""
+        return bool(self.cards) and self.cards[0].seconds is None
+
 
 # Playing a turn
 
 
 def start_turn(table):
-    """Clear the messages, then see if a setback happens."""
+    """Clear the tray, then see if a setback happens."""
     table.step = "roll"
-    table.messages = []
+    table.dice = []
+    table.lines = [("big", "Ready to roll")]
+    table.cards = []
     setback = game.roll_setback()
     if setback:
+        title = f"{setback.capitalize()}!"
         for player in table.state.players:
             lost = game.apply_setback(player, setback)
-            table.messages.append(f"{setback.upper()}! You lose {describe(lost) or 'nothing'}.")
+            if lost:
+                table.cards.append(Card(title, f"You lose {describe(lost)}", "bad", seconds=None))
+            else:
+                table.cards.append(Card(title, "You lose nothing", "calm"))
         update_plots(table)
 
 
 def roll(table):
-    """Roll the dice, then collect or ask which resource to take."""
-    dice = game.roll_dice(config.DICE_PER_ROLL)
-    table.messages.append(f"You rolled {dice[0]} + {dice[1]} = {sum(dice)}")
-    resource = game.resource_for_roll(dice)
+    """Decide the roll now, then let the dice tumble before showing it."""
+    table.step = "rolling"
+    table.dice = game.roll_dice(config.DICE_PER_ROLL)
+    table.lines = []
+    table.wait = config.ROLL_SECONDS
+
+
+def land(table):
+    """Collect what the dice pay, or ask which resource to take."""
+    resource = game.resource_for_roll(table.dice)
     if resource == "any":
         table.step = "pick"
+        table.lines = [("big", "Pick anything!")]
     else:
         collect(table, resource)
 
@@ -81,13 +118,15 @@ def collect(table, resource):
     old_tiers = game.reached_tiers(player)
 
     amount = game.collect_roll(player, resource)
-    table.messages.append(f"You get {amount} {resource}")
+    table.lines = [("big", f"+{amount} {resource}")]
     bonuses = game.collect_bonuses(player)
     if bonuses:
-        table.messages.append(f"Your buildings make {describe(bonuses)}")
+        table.lines.append(("quiet", "Your buildings made"))
+        table.lines.append(("normal", describe(bonuses)))
     for level in game.reached_tiers(player):
         if level not in old_tiers:
-            table.messages.append(f"SCIENCE {level}! {config.SCIENCE_TIERS[level]['text']}.")
+            text = config.SCIENCE_TIERS[level]["text"]
+            table.cards.append(Card(f"Science {level}!", text, "good"))
 
     feed(table)
     table.step = "build"
@@ -99,22 +138,21 @@ def feed(table):
     short = game.feed(table.player)
     if short:
         lost = short * config.YEARS_LOST_PER_UNPAID_FOOD
-        table.messages.append(
-            f"Your people need {needed} food. You're {short} short: -{lost} to your score"
-        )
         only = ", ".join(config.HUNGRY_CAN_BUILD)
-        table.messages.append(f"While they're hungry, you can only build: {only}")
+        table.lines += [
+            ("warning", f"Hungry! They need {needed} food, {short} short"),
+            ("warning", f"-{lost} to your score. You can only build: {only}"),
+        ]
     else:
-        table.messages.append(f"Your people eat {needed} food")
+        table.lines.append(("quiet", f"Your people ate {needed} food"))
 
 
 def build(table, building):
     """Build something and put it in the town."""
     turns_before = table.player.extra_turns
     game.build(table.player, building)
-    table.messages.append(f"You built a {building}.")
     if table.player.extra_turns > turns_before:
-        table.messages.append("You get an extra turn!")
+        table.cards.append(Card("Extra turn!", f"Your {building} makes the game longer", "good"))
     update_plots(table)
 
 
@@ -139,29 +177,51 @@ def start_ending(table):
 
     extra = game.extra_years(table.player)
     table.year = min(0, extra)
+    table.dice = []
+    table.cards = []
+    table.lines = [("big", "The years go by...")]
     if extra > 0:
-        table.messages = [f"Years before anything fades, from food and science: {extra}"]
+        text = f"Years before anything fades, from food and science: {extra}"
+        table.lines.append(("normal", text))
     elif extra < 0:
-        table.messages = [f"Years lost to hunger: {-extra}"]
-    else:
-        table.messages = []
+        table.lines.append(("warning", f"Years lost to hunger: {-extra}"))
 
 
 def pass_time(table, seconds):
+    """Move everything that changes by itself: the dice, the cards and the years."""
+    table.wait = max(0, table.wait - seconds)
+    if table.step == "rolling" and table.wait == 0:
+        land(table)
+
+    if table.cards and not table.is_blocked:
+        table.cards[0].seconds -= seconds
+        if table.cards[0].seconds <= 0:
+            table.cards.pop(0)
+    elif table.step == "ending":
+        pass_years(table, seconds)
+
+
+def pass_years(table, seconds):
     """Move the years on, and take away any buildings whose time has come."""
     table.year += seconds * config.YEARS_PER_SECOND
     while table.events and table.year >= table.events[0].year:
         event = table.events.pop(0)
-        table.messages.append(describe_event(event))
+        table.lines = [("big", "The years go by..."), ("normal", describe_event(event))]
         for building in event.fallen:
             game.lose_building(table.player, building.name)
             if building in table.fall_plots:
                 table.plots[table.fall_plots[building]] = None
+        if event.cause != "age":
+            # Stop here, so the years wait until this card has gone.
+            title = f"{event.cause.capitalize()}!"
+            table.cards.append(Card(title, f"You lose {describe_fallen(event)}", "bad"))
+            table.year = event.year
+            return
 
     if not table.events and table.year >= table.ending.lasted:
         table.step = "over"
         table.best = best_score.load_best()
-        table.messages = score_lines(table)
+        table.lines = score_lines(table)
 
 
 def start_over(table):
@@ -171,17 +231,25 @@ def start_over(table):
     start_turn(table)
 
 
+def result_lines(table):
+    """Return the tray's lines for how long the civilization lasted."""
+    lasted = table.ending.lasted
+    return [
+        ("quiet", "Your civilization lasted"),
+        ("big", f"{lasted} year" if lasted == 1 else f"{lasted} years"),
+        ("good", "NEW BEST!") if table.is_new_best else ("quiet", f"Your best: {table.best}"),
+    ]
+
+
 def score_lines(table):
-    """Return where the civilization's years came from, then the total."""
+    """Return the tray's lines for where those years came from."""
     player = table.player
     return [
-        f"Years from buildings: {table.ending.building_years}",
-        f"Years from science: {game.science_years(player)}",
-        f"Years from stored food: {game.food_years(player)}",
-        f"Years lost to hunger: {game.hunger_years(player)}",
-        f"Years lost to setbacks: {table.ending.setback_years}",
-        f"Years your civilization lasted: {table.ending.lasted}",
-        "NEW BEST!" if table.is_new_best else f"Your best: {table.best}",
+        ("normal", f"Years from buildings: {table.ending.building_years}"),
+        ("normal", f"Years from science: {game.science_years(player)}"),
+        ("normal", f"Years from stored food: {game.food_years(player)}"),
+        ("normal", f"Years lost to hunger: {game.hunger_years(player)}"),
+        ("normal", f"Years lost to setbacks: {table.ending.setback_years}"),
     ]
 
 
@@ -234,49 +302,65 @@ def update_plots(table):
 
 
 def get_choices(table):
-    """Return what the player can click at this step."""
-    if table.step == "roll":
-        return ["roll the dice"]
+    """Return the list of things to pick from at this step."""
     if table.step == "pick":
         return config.RESOURCES
     if table.step == "build":
-        return [*game.available_buildings(table.player), "end turn"]
-    if table.step == "over":
-        return ["start over"]
+        return game.available_buildings(table.player)
     return []
 
 
 def make_choice(table, choice):
-    """Do what the clicked button says."""
-    if table.step == "roll":
-        roll(table)
-    elif table.step == "pick":
+    """Take the resource or build the building that was clicked."""
+    if table.step == "pick":
         collect(table, choice)
-    elif table.step == "over":
-        start_over(table)
-    elif choice == "end turn":
-        end_turn(table)
     else:
         build(table, choice)
 
 
-def button_rect(step, index):
-    """Return where a button goes. The first one is at the top.
+def press_main_button(table):
+    """Move the game along."""
+    table.wait = config.REST_SECONDS
+    if table.step == "roll":
+        roll(table)
+    elif table.step == "build":
+        end_turn(table)
+    elif table.step == "over":
+        start_over(table)
 
-    "Start over" sits under the score instead, so clicking "End turn" twice by
-    accident can't skip the score.
-    """
-    left, top = config.START_OVER_POSITION if step == "over" else config.BUTTONS_POSITION
+
+def choice_rect(index):
+    """Return where a choice's button goes. The first one is at the top."""
+    left, top = config.BUTTONS_POSITION
     width, height = config.BUTTON_SIZE
     return pygame.Rect(left, top + index * (height + config.BUTTON_GAP), width, height)
 
 
-def clicked_choice(table, position):
-    """Return the choice whose button is at `position`, or None."""
-    for index, choice in enumerate(get_choices(table)):
-        if button_rect(table.step, index).collidepoint(position):
-            return choice
-    return None
+def main_button_rect():
+    """Return where the big button goes."""
+    return pygame.Rect(config.MAIN_BUTTON_POSITION, config.MAIN_BUTTON_SIZE)
+
+
+def main_button_works(table):
+    """Return True if clicking the big button would do something."""
+    return table.step in MAIN_BUTTON_STEPS and table.wait == 0
+
+
+def card_rect(card):
+    """Return where a card goes, centered over the town."""
+    waits = card.seconds is None
+    size = config.CARD_SIZE if waits else config.SMALL_CARD_SIZE
+    rect = pygame.Rect((0, 0), size)
+    rect.centerx = config.TOWN_POSITION[0] + config.TOWN_SIZE[0] // 2
+    rect.top = config.CARD_TOP if waits else config.SMALL_CARD_TOP
+    return rect
+
+
+def ok_rect(card):
+    """Return where a card's OK button goes."""
+    rect = pygame.Rect((0, 0), config.OK_BUTTON_SIZE)
+    rect.midbottom = card_rect(card).midbottom
+    return rect.move(0, -20)
 
 
 def tab_rect(index):
@@ -293,10 +377,19 @@ def handle_click(table, position):
             table.tab = tab
             return
 
-    if table.tab == "game":
-        choice = clicked_choice(table, position)
-        if choice is not None:
+    if table.tab != "game":
+        return
+    if table.is_blocked:
+        if ok_rect(table.cards[0]).collidepoint(position):
+            table.cards.pop(0)
+        return
+    if main_button_works(table) and main_button_rect().collidepoint(position):
+        press_main_button(table)
+        return
+    for index, choice in enumerate(get_choices(table)):
+        if table.wait == 0 and choice_rect(index).collidepoint(position):
             make_choice(table, choice)
+            return
 
 
 # Drawing
@@ -305,6 +398,12 @@ def handle_click(table, position):
 def draw_text(screen, font, text, position, color=config.TEXT_COLOR):
     """Draw one line of text with its top left corner at `position`."""
     screen.blit(font.render(text, True, color), position)
+
+
+def draw_centered(screen, font, text, center, color):
+    """Draw one line of text with its middle at `center`."""
+    picture = font.render(text, True, color)
+    screen.blit(picture, picture.get_rect(center=center))
 
 
 def draw_top(screen, fonts, table):
@@ -332,10 +431,19 @@ def draw_tabs(screen, fonts, table):
 
 
 def draw_buttons(screen, fonts, table):
-    """Draw the question for this step and a button for each answer."""
-    draw_text(screen, fonts["text"], PROMPTS[table.step], config.PROMPT_POSITION)
+    """Draw the big button, then a button for each thing to pick from."""
+    if table.step in MAIN_BUTTON_TEXT:
+        color, text_color = config.RESTING_BUTTON_COLOR, config.RESTING_BUTTON_TEXT_COLOR
+        if main_button_works(table):
+            color, text_color = config.MAIN_BUTTON_COLOR, config.MAIN_BUTTON_TEXT_COLOR
+        rect = main_button_rect()
+        pygame.draw.rect(screen, color, rect, border_radius=12)
+        label = MAIN_BUTTON_TEXT[table.step]
+        draw_centered(screen, fonts["heading"], label, rect.center, text_color)
+
+    draw_text(screen, fonts["text"], QUESTIONS.get(table.step, ""), config.PROMPT_POSITION)
     for index, choice in enumerate(get_choices(table)):
-        rect = button_rect(table.step, index)
+        rect = choice_rect(index)
         label = choice.capitalize()
         if choice in config.BUILDINGS:
             label += f": {describe(config.BUILDINGS[choice]['cost'])}"
@@ -359,12 +467,54 @@ def draw_counts(screen, fonts, table):
         draw_text(screen, fonts["text"], f"{name.capitalize()}: {count}", position, color)
 
 
-def draw_messages(screen, fonts, table):
-    """Draw the latest messages."""
-    left, top = config.MESSAGES_POSITION
-    for message in table.messages[-config.MESSAGES_SHOWN :]:
-        draw_text(screen, fonts["text"], message, (left, top))
-        top += config.LINE_HEIGHT
+def draw_lines(screen, fonts, lines, left):
+    """Draw lines of text down the tray, each in its own style."""
+    top = config.TRAY_TEXT_TOP
+    for style_name, text in lines:
+        style = config.LINE_STYLES[style_name]
+        draw_text(screen, fonts[style["font"]], text, (left, top), style["color"])
+        top += style["height"]
+
+
+def draw_tray(screen, fonts, table):
+    """Draw the tray: dice during the game, then the years and the score."""
+    rect = (config.TRAY_POSITION, config.TRAY_SIZE)
+    pygame.draw.rect(screen, config.TRAY_COLOR, rect, border_radius=12)
+    if table.step == "ending":
+        draw_lines(screen, fonts, table.lines, config.TRAY_LEFT)
+        return
+    if table.step == "over":
+        draw_lines(screen, fonts, result_lines(table), config.TRAY_LEFT)
+    else:
+        dice_art.draw_dice(screen, table.dice, table.wait if table.step == "rolling" else 0)
+    draw_lines(screen, fonts, table.lines, config.TRAY_RIGHT)
+
+
+def draw_card(screen, fonts, card):
+    """Draw a card. One that waits for OK also makes everything behind it darker."""
+    rect = card_rect(card)
+    colors = config.CARD_COLORS[card.kind]
+    if card.seconds is None:
+        shadow = pygame.Surface(config.WINDOW_SIZE, pygame.SRCALPHA)
+        shadow.fill((0, 0, 0, config.DIMMED))
+        screen.blit(shadow, (0, 0))
+
+    # Draw it on its own picture first, so the whole card can fade at once.
+    picture = pygame.Surface(rect.size, pygame.SRCALPHA)
+    whole = picture.get_rect()
+    pygame.draw.rect(picture, colors["back"], whole, border_radius=14)
+    pygame.draw.rect(picture, colors["edge"], whole, width=3, border_radius=14)
+    if card.seconds is None:
+        draw_centered(picture, fonts["big"], card.title, (whole.centerx, 48), colors["text"])
+        draw_centered(picture, fonts["heading"], card.text, (whole.centerx, 96), colors["text"])
+        button = ok_rect(card).move(-rect.x, -rect.y)
+        pygame.draw.rect(picture, colors["edge"], button, border_radius=10)
+        draw_centered(picture, fonts["heading"], "OK", button.center, colors["back"])
+    else:
+        draw_centered(picture, fonts["heading"], card.title, (whole.centerx, 25), colors["text"])
+        draw_centered(picture, fonts["text"], card.text, (whole.centerx, 53), colors["text"])
+        picture.set_alpha(int(255 * min(1, card.seconds / config.CARD_FADE_SECONDS)))
+    screen.blit(picture, rect)
 
 
 def draw(screen, fonts, rules, table):
@@ -378,7 +528,9 @@ def draw(screen, fonts, rules, table):
         town.draw_town(screen, table.plots, fading_plot(table))
         draw_buttons(screen, fonts, table)
         draw_counts(screen, fonts, table)
-        draw_messages(screen, fonts, table)
+        draw_tray(screen, fonts, table)
+        if table.cards:
+            draw_card(screen, fonts, table.cards[0])
     pygame.display.flip()
 
 
@@ -389,6 +541,7 @@ def main():
     fonts = {
         "text": pygame.font.Font(None, config.TEXT_SIZE),
         "heading": pygame.font.Font(None, config.HEADING_SIZE),
+        "big": pygame.font.Font(None, config.BIG_TEXT_SIZE),
     }
     rules = rules_page.make_page(fonts)
     clock = pygame.time.Clock()
@@ -409,7 +562,7 @@ def main():
 
         draw(screen, fonts, rules, table)
         seconds = clock.tick(config.FRAMES_PER_SECOND) / 1000
-        if table.step == "ending" and table.tab == "game":
+        if table.tab == "game":
             pass_time(table, seconds)
 
     pygame.quit()

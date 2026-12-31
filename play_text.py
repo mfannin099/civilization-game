@@ -13,17 +13,28 @@ def show_heading(text):
     print(f" {text} ".center(config.LINE_WIDTH, "="))
 
 
+def plural(name, amount):
+    """Return the name to use for this many of something: 1 library, 2 libraries."""
+    if amount == 1 or name in config.RESOURCES:
+        return name
+    return name[:-1] + "ies" if name.endswith("y") else name + "s"
+
+
 def describe(amounts):
     """Turn {"wood": 2, "stone": 1} into "2 wood, 1 stone"."""
-    return ", ".join(f"{amount} {name}" for name, amount in amounts.items())
+    return ", ".join(f"{amount} {plural(name, amount)}" for name, amount in amounts.items())
+
+
+def describe_fallen(event):
+    """Say which buildings fell, like "2 houses, 1 hall"."""
+    return describe(Counter(building.name for building in event.fallen))
 
 
 def describe_event(event):
     """Say what fell in one of the years after the last turn."""
     if event.cause == "age":
         return f"Year {max(0, event.year)}: a {event.fallen[0].name} falls"
-    lost = describe(Counter(building.name for building in event.fallen))
-    return f"Year {max(0, event.year)}: {event.cause.upper()}! You lose {lost}."
+    return f"Year {max(0, event.year)}: {event.cause.upper()}! You lose {describe_fallen(event)}."
 
 
 def show_player(player):
