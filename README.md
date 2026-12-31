@@ -17,6 +17,14 @@ brew install uv
 
 ## Play
 
+In a window:
+
+```bash
+uv run play_pygame.py
+```
+
+In the terminal:
+
 ```bash
 uv run play_text.py
 ```

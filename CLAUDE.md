@@ -61,7 +61,8 @@ Don't build the bots until I ask.
   `config.NAME`.
 - `play_text.py`: terminal version.
 - `practice_pygame.py`: pygame practice from version 5. Not part of the game.
-- `play_pygame.py`: visual version, added in version 6.
+- `play_pygame.py`: visual version, added in version 6. Its sizes and colors are in
+  `config.py`.
 - `test_game.py`: tests for the rules. Run them with `uv run pytest`. Read numbers
   from `config.py`, so changing a price doesn't break a test.
 
