@@ -50,6 +50,15 @@ Don't build the bots until I ask.
 7. Extras we choose together, such as ages unlocked by science, random events, a
    map, or bots to test balance.
 
+## Planned: science upgrades
+
+My idea for what science does, for version 7. Don't build it until I ask.
+
+- Your science total is a level that makes your buildings better.
+- Farm example: +1 food normally, +2 at 5 science, +3 at 10 science, and so on.
+- Still to decide: what the other buildings gain, and whether science is kept or
+  spent. The example reads as kept.
+
 ## Structure
 
 - `rules.md`: the rules in plain English, for players.
