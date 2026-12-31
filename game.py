@@ -26,12 +26,51 @@ RESOURCE_FOR_TOTAL = {
     12: "any",
 }
 
+# Change, add or remove a building here. Nothing else mentions them by name.
+#   cost:     what you pay once
+#   per_turn: resources it gives you every turn
+#   per_roll: how much it adds to what each roll pays
+#   points:   what it is worth at the end
+BUILDINGS = {
+    "farm": {
+        "cost": {"wood": 2},
+        "per_turn": {"food": 1},
+        "per_roll": 0,
+        "points": 0,
+    },
+    "house": {
+        "cost": {"wood": 2, "stone": 1},
+        "per_turn": {},
+        "per_roll": 1,
+        "points": 0,
+    },
+    "library": {
+        "cost": {"stone": 2, "gold": 1},
+        "per_turn": {"science": 1},
+        "per_roll": 0,
+        "points": 0,
+    },
+    "monument": {
+        "cost": {"stone": 3, "gold": 2},
+        "per_turn": {},
+        "per_roll": 0,
+        "points": 5,
+    },
+    "hall": {
+        "cost": {"wood": 4},
+        "per_turn": {},
+        "per_roll": 0,
+        "points": 2,
+    },
+}
+
 
 @dataclass
 class Player:
-    """What one player owns."""
+    """What one player owns: how many of each resource and building."""
 
     resources: dict[str, int]
+    buildings: dict[str, int]
 
 
 @dataclass
@@ -42,16 +81,38 @@ class GameState:
     turn: int = 1
 
 
+# Starting and ending the game
+
+
 def new_player():
-    """Return a player with the starting resources."""
+    """Return a player with the starting resources and no buildings."""
     resources = {name: 0 for name in RESOURCES}
     resources["food"] = STARTING_FOOD
-    return Player(resources)
+    buildings = {name: 0 for name in BUILDINGS}
+    return Player(resources, buildings)
 
 
 def new_game():
     """Return a new game with one player."""
     return GameState(players=[new_player()])
+
+
+def end_turn(state):
+    """Move on to the next turn."""
+    state.turn += 1
+
+
+def is_over(state):
+    """Return True once every turn has been played."""
+    return state.turn > TOTAL_TURNS
+
+
+def building_points(player):
+    """Return the points a player's buildings are worth."""
+    return sum(BUILDINGS[name]["points"] * count for name, count in player.buildings.items())
+
+
+# Rolling and collecting
 
 
 def roll_dice(count):
@@ -64,16 +125,48 @@ def resource_for_roll(dice):
     return RESOURCE_FOR_TOTAL[sum(dice)]
 
 
-def collect(player, resource):
-    """Add one roll's worth of `resource` to what the player owns."""
-    player.resources[resource] += RESOURCES_PER_ROLL
+def collect_roll(player, resource):
+    """Give the player what a roll pays. Return the amount."""
+    amount = RESOURCES_PER_ROLL
+    for name, count in player.buildings.items():
+        amount += BUILDINGS[name]["per_roll"] * count
+
+    player.resources[resource] += amount
+    return amount
 
 
-def end_turn(state):
-    """Move on to the next turn."""
-    state.turn += 1
+def collect_bonuses(player):
+    """Give the player what their buildings make each turn. Return the amounts."""
+    bonuses = {}
+    for name, count in player.buildings.items():
+        for resource, amount in BUILDINGS[name]["per_turn"].items():
+            if count > 0:
+                bonuses[resource] = bonuses.get(resource, 0) + amount * count
+
+    for resource, amount in bonuses.items():
+        player.resources[resource] += amount
+    return bonuses
 
 
-def is_over(state):
-    """Return True once every turn has been played."""
-    return state.turn > TOTAL_TURNS
+# Building
+
+
+def can_afford(player, building):
+    """Return True if the player has everything the building costs."""
+    cost = BUILDINGS[building]["cost"]
+    return all(player.resources[resource] >= amount for resource, amount in cost.items())
+
+
+def affordable_buildings(player):
+    """Return the names of the buildings the player can pay for now."""
+    return [name for name in BUILDINGS if can_afford(player, name)]
+
+
+def build(player, building):
+    """Pay for a building and add it to what the player owns."""
+    if not can_afford(player, building):
+        raise ValueError(f"Not enough resources to build a {building}")
+
+    for resource, amount in BUILDINGS[building]["cost"].items():
+        player.resources[resource] -= amount
+    player.buildings[building] += 1

@@ -3,6 +3,19 @@
 import game
 
 
+def describe(amounts):
+    """Turn {"wood": 2, "stone": 1} into "2 wood, 1 stone"."""
+    return ", ".join(f"{amount} {name}" for name, amount in amounts.items())
+
+
+def show_player(player):
+    """Print the player's resources, and their buildings if they have any."""
+    print(f"Resources: {describe(player.resources)}")
+    owned = {name: count for name, count in player.buildings.items() if count > 0}
+    if owned:
+        print(f"Buildings: {describe(owned)}")
+
+
 def ask_for_resource():
     """Ask which resource to take, until the answer is a real one."""
     options = ", ".join(game.RESOURCES)
@@ -13,9 +26,29 @@ def ask_for_resource():
         print("That isn't one of the resources.")
 
 
-def show_resources(player):
-    """Print everything the player owns on one line."""
-    print(" | ".join(f"{name} {amount}" for name, amount in player.resources.items()))
+def ask_for_building(options):
+    """Ask what to build. Return None if the player is finished."""
+    print("You can build:")
+    for name in options:
+        print(f"  {name}: {describe(game.BUILDINGS[name]['cost'])}")
+    while True:
+        choice = input("Build what? (Enter to finish) ").strip().lower()
+        if choice == "":
+            return None
+        if choice in options:
+            return choice
+        print("You can't build that right now.")
+
+
+def build_step(player):
+    """Let the player build until they stop or can't afford anything."""
+    while options := game.affordable_buildings(player):
+        choice = ask_for_building(options)
+        if choice is None:
+            return
+        game.build(player, choice)
+        print(f"You built a {choice}.")
+        show_player(player)
 
 
 def take_turn(player):
@@ -28,9 +61,14 @@ def take_turn(player):
     if resource == "any":
         resource = ask_for_resource()
 
-    game.collect(player, resource)
-    print(f"You get {game.RESOURCES_PER_ROLL} {resource}")
-    show_resources(player)
+    amount = game.collect_roll(player, resource)
+    print(f"You get {amount} {resource}")
+    bonuses = game.collect_bonuses(player)
+    if bonuses:
+        print(f"Your buildings make {describe(bonuses)}")
+    show_player(player)
+
+    build_step(player)
 
 
 def main():
@@ -44,7 +82,8 @@ def main():
 
     print("\nGame over. You finished with:")
     for player in state.players:
-        show_resources(player)
+        show_player(player)
+        print(f"Points from buildings: {game.building_points(player)}")
 
 
 if __name__ == "__main__":

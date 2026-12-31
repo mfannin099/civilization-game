@@ -29,11 +29,15 @@ Chances are for a single roll, before any reroll.
 
 ## Buildings
 
-| Building | Cost            | Effect                                              |
-| -------- | --------------- | --------------------------------------------------- |
-| Farm     | 2 wood          | +1 food every turn                                  |
-| House    | 2 wood, 1 stone | Roll the pair a second time each turn, but pay +1 food |
-| Library  | 2 stone, 1 gold | +1 science every turn                               |
-| Monument | 3 stone, 2 gold | 5 points                                            |
+| Building | Cost            | Effect                                                |
+| -------- | --------------- | ----------------------------------------------------- |
+| Farm     | 2 wood          | +1 food every turn                                    |
+| House    | 2 wood, 1 stone | +1 to what each roll pays, but +1 food to pay each turn |
+| Library  | 2 stone, 1 gold | +1 science every turn                                 |
+| Monument | 3 stone, 2 gold | 5 points                                              |
+| Hall     | 4 wood          | 2 points                                              |
+
+You can build as many as you can afford, including several of the same kind. A
+building starts working on your next turn.
 
 Science has no use until version 7.

@@ -41,7 +41,8 @@ Don't build the bots until I ask.
 1. Roll 2 dice and print the resource their total pays.
 2. Play 15 turns with resources that add up, including choosing what "any"
    becomes.
-3. Add buildings, with costs and effects stored as data.
+3. Add buildings, with costs and effects stored as data. Show the points they are
+   worth at the end.
 4. Add feeding, the reroll and the final score, with pytest tests. This is the
    first complete game, played in the terminal.
 5. Teach me pygame basics in a separate practice file: a window, a shape and a
