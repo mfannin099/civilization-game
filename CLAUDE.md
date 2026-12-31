@@ -62,6 +62,10 @@ Don't build the bots until I ask.
 - `play_text.py`: terminal version.
 - `play_pygame.py`: visual version, added in version 6. Its sizes and colors are in
   `config.py`.
+- `town.py`: draws the 3D town for `play_pygame.py`. Each building's shape is in
+  `BUILDING_SHAPES` in `config.py`.
+- `rules_page.py`: draws the Rules tab from `rules.md`. It understands headings,
+  paragraphs, lists and tables.
 - `test_game.py`: tests for the rules. Run them with `uv run pytest`. Read numbers
   from `config.py`, so changing a price doesn't break a test.
 

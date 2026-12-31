@@ -35,7 +35,7 @@ RESOURCE_FOR_TOTAL = {
 #   per_roll: how much it adds to what each roll pays
 #   food_needed: extra food your people need every turn
 #   points:   what it is worth at the end
-#   color:    its color on the board, as (red, green, blue)
+# Give a new building a shape too, in BUILDING_SHAPES near the end of this file.
 BUILDINGS = {
     "farm": {
         "cost": {"wood": 2},
@@ -44,7 +44,6 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "points": 0,
-        "color": (135, 108, 25),
     },
     "house": {
         "cost": {"wood": 2, "stone": 1},
@@ -53,7 +52,6 @@ BUILDINGS = {
         "per_roll": 1,
         "food_needed": 1,
         "points": 0,
-        "color": (165, 78, 58),
     },
     "library": {
         "cost": {"stone": 4, "gold": 1},
@@ -62,7 +60,6 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "points": 0,
-        "color": (80, 98, 180),
     },
     "monument": {
         "cost": {"stone": 6, "gold": 4},
@@ -71,7 +68,6 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "points": 5,
-        "color": (105, 108, 125),
     },
     "hall": {
         "cost": {"wood": 4, "gold": 1},
@@ -80,7 +76,6 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "points": 2,
-        "color": (130, 80, 150),
     },
     "lumber mill": {
         "cost": {"stone": 4},
@@ -89,7 +84,6 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "points": 0,
-        "color": (120, 84, 54),
     },
     "stone quarry": {
         "cost": {"wood": 3},
@@ -98,7 +92,6 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "points": 0,
-        "color": (96, 104, 112),
     },
     "gold mine": {
         "cost": {"wood": 3, "stone": 2},
@@ -107,7 +100,6 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "points": 0,
-        "color": (160, 95, 10),
     },
 }
 
@@ -164,7 +156,6 @@ WINDOW_SIZE = (1000, 720)
 FRAMES_PER_SECOND = 60
 TEXT_SIZE = 24
 HEADING_SIZE = 34
-PLOT_TEXT_SIZE = 18
 LINE_HEIGHT = 25
 
 TURN_POSITION = (20, 20)
@@ -174,20 +165,150 @@ BUILDINGS_POSITION = (20, 494)
 MESSAGES_POSITION = (20, 530)
 MESSAGES_SHOWN = 7
 
-# The board: how many plots it has, and how big each one is.
-BOARD_POSITION = (20, 104)
-BOARD_COLUMNS = 8
-BOARD_ROWS = 5
-PLOT_SIZE = 72
-PLOT_GAP = 4
+TABS = ["game", "rules"]
+TABS_POSITION = (770, 16)
+TAB_SIZE = (102, 34)
+TAB_GAP = 6
 
 PROMPT_POSITION = (670, 66)
 BUTTONS_POSITION = (670, 104)
 BUTTON_SIZE = (310, 36)
 BUTTON_GAP = 6
 
+RULES_POSITION = (20, 66)
+RULES_SIZE = (940, 634)
+RULES_COLUMN_GAP = 40
+SCROLL_SPEED = 30
+
 # Colors are (red, green, blue), each from 0 to 255.
 BACKGROUND_COLOR = (30, 32, 40)
-EMPTY_PLOT_COLOR = (52, 66, 54)
 BUTTON_COLOR = (62, 96, 150)
+OTHER_TAB_COLOR = (52, 56, 68)
 TEXT_COLOR = (240, 240, 240)
+RULES_HEADING_COLOR = (250, 204, 110)
+SCROLLBAR_COLOR = (120, 130, 150)
+
+# The town. A tile is a square of land, which looks like a diamond on the screen.
+TOWN_POSITION = (20, 90)
+TOWN_SIZE = (604, 400)
+TOWN_COLUMNS = 7
+TOWN_ROWS = 6
+TOWN_TOP_CORNER = (280, 74)
+TILE_WIDTH = 90
+TILE_HEIGHT = 45
+LAND_THICKNESS = 0.35
+GRASS_COLORS = [(118, 166, 88), (110, 158, 82)]
+SOIL_COLOR = (138, 102, 72)
+TREE_EVERY = 3  # one in this many empty tiles has a tree
+
+# What each building looks like: a color for the ground, and blocks to put on it.
+# List the blocks at the back first. Lengths are in tiles, so 0.5 is half a tile.
+#   at:     the middle of the block. (0, 0) is the tile's back corner, (1, 1) the front
+#   size:   how long the block is in each direction along the ground
+#   base:   how far off the ground it starts (leave out for 0)
+#   height: how tall it is (leave out for 0)
+#   roof:   the color of a pointed roof, and roof_height says how tall (leave out for none)
+BUILDING_SHAPES = {
+    "farm": {
+        "ground": (206, 170, 66),
+        "blocks": [
+            {"at": (0.5, 0.2), "size": (0.9, 0.06), "color": (156, 118, 40)},
+            {"at": (0.5, 0.4), "size": (0.9, 0.06), "color": (156, 118, 40)},
+            {"at": (0.5, 0.6), "size": (0.9, 0.06), "color": (156, 118, 40)},
+            {"at": (0.5, 0.8), "size": (0.9, 0.06), "color": (156, 118, 40)},
+            {
+                "at": (0.25, 0.7), "size": (0.26, 0.26), "height": 0.22, "color": (196, 62, 50),
+                "roof": (120, 38, 32), "roof_height": 0.2,
+            },
+        ],
+    },
+    "house": {
+        "ground": (170, 164, 130),
+        "blocks": [
+            {
+                "at": (0.5, 0.5), "size": (0.5, 0.5), "height": 0.3, "color": (238, 216, 180),
+                "roof": (186, 78, 54), "roof_height": 0.4,
+            },
+        ],
+    },
+    "library": {
+        "ground": (170, 164, 130),
+        "blocks": [
+            {"at": (0.5, 0.5), "size": (0.74, 0.74), "height": 0.1, "color": (190, 188, 178)},
+            {
+                "at": (0.5, 0.5), "size": (0.56, 0.56), "base": 0.1, "height": 0.4,
+                "color": (228, 226, 216),
+                "roof": (72, 94, 180), "roof_height": 0.32,
+            },
+        ],
+    },
+    "monument": {
+        "ground": (170, 164, 130),
+        "blocks": [
+            {"at": (0.5, 0.5), "size": (0.6, 0.6), "height": 0.1, "color": (150, 148, 162)},
+            {
+                "at": (0.5, 0.5), "size": (0.18, 0.18), "base": 0.1, "height": 0.85,
+                "color": (218, 216, 224),
+                "roof": (240, 210, 110), "roof_height": 0.22,
+            },
+        ],
+    },
+    "hall": {
+        "ground": (170, 164, 130),
+        "blocks": [
+            {"at": (0.5, 0.5), "size": (0.74, 0.74), "height": 0.3, "color": (196, 168, 208)},
+            {
+                "at": (0.5, 0.5), "size": (0.34, 0.34), "base": 0.3, "height": 0.36,
+                "color": (176, 144, 190),
+                "roof": (112, 62, 136), "roof_height": 0.36,
+            },
+        ],
+    },
+    "lumber mill": {
+        "ground": (96, 146, 84),
+        "blocks": [
+            {
+                "at": (0.38, 0.45), "size": (0.46, 0.46), "height": 0.26, "color": (156, 108, 66),
+                "roof": (98, 66, 42), "roof_height": 0.28,
+            },
+            {
+                "at": (0.82, 0.2), "size": (0.24, 0.24), "base": 0.1, "color": (40, 108, 64),
+                "roof": (40, 108, 64), "roof_height": 0.5,
+            },
+            {
+                "at": (0.84, 0.52), "size": (0.24, 0.24), "base": 0.1, "color": (40, 108, 64),
+                "roof": (40, 108, 64), "roof_height": 0.4,
+            },
+            {"at": (0.45, 0.88), "size": (0.4, 0.12), "height": 0.1, "color": (206, 158, 100)},
+        ],
+    },
+    "stone quarry": {
+        "ground": (140, 142, 144),
+        "blocks": [
+            {"at": (0.3, 0.3), "size": (0.26, 0.26), "height": 0.36, "color": (184, 188, 194)},
+            {"at": (0.68, 0.26), "size": (0.24, 0.24), "height": 0.22, "color": (184, 188, 194)},
+            {"at": (0.28, 0.7), "size": (0.22, 0.22), "height": 0.16, "color": (184, 188, 194)},
+            {"at": (0.7, 0.7), "size": (0.28, 0.28), "height": 0.12, "color": (184, 188, 194)},
+        ],
+    },
+    "gold mine": {
+        "ground": (150, 128, 100),
+        "blocks": [
+            {
+                "at": (0.42, 0.42), "size": (0.74, 0.74), "height": 0.06, "color": (126, 96, 72),
+                "roof": (126, 96, 72), "roof_height": 0.8,
+            },
+            {"at": (0.42, 0.74), "size": (0.2, 0.14), "height": 0.26, "color": (48, 38, 34)},
+            {"at": (0.86, 0.5), "size": (0.12, 0.12), "height": 0.1, "color": (252, 208, 62)},
+            {"at": (0.88, 0.8), "size": (0.12, 0.12), "height": 0.1, "color": (252, 208, 62)},
+            {"at": (0.7, 0.9), "size": (0.12, 0.12), "height": 0.1, "color": (252, 208, 62)},
+        ],
+    },
+}
+TREE_BLOCKS = [
+    {"at": (0.5, 0.5), "size": (0.07, 0.07), "height": 0.12, "color": (92, 62, 38)},
+    {
+        "at": (0.5, 0.5), "size": (0.3, 0.3), "base": 0.12, "color": (40, 108, 64),
+        "roof": (40, 108, 64), "roof_height": 0.5,
+    },
+]

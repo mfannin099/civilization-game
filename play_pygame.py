@@ -6,6 +6,8 @@ import pygame
 
 import config
 import game
+import rules_page
+import town
 from play_text import describe
 
 # The question to show at each step of a turn.
@@ -17,9 +19,9 @@ PROMPTS = {
 }
 
 
-def empty_board():
-    """Return a list of plots with nothing built on them."""
-    return [None] * (config.BOARD_COLUMNS * config.BOARD_ROWS)
+def empty_plots():
+    """Return a list with nothing built on any of the town's tiles."""
+    return [None] * (config.TOWN_COLUMNS * config.TOWN_ROWS)
 
 
 @dataclass
@@ -28,8 +30,10 @@ class Table:
 
     state: game.GameState
     step: str = "roll"
-    plots: list = field(default_factory=empty_board)
+    plots: list = field(default_factory=empty_plots)
     messages: list = field(default_factory=list)
+    tab: str = "game"
+    scroll: int = 0
 
     @property
     def player(self):
@@ -97,7 +101,7 @@ def feed(table):
 
 
 def build(table, building):
-    """Build something and put it on the board."""
+    """Build something and put it in the town."""
     game.build(table.player, building)
     table.messages.append(f"You built a {building}.")
     update_plots(table)
@@ -124,9 +128,9 @@ def score_lines(player):
 
 
 def update_plots(table):
-    """Make the board match what the player owns.
+    """Make the town match what the player owns.
 
-    A full board stops filling up, but the list below it still counts everything.
+    A full town stops filling up, but the list below it still counts everything.
     """
     plots = table.plots
     for name, count in table.player.buildings.items():
@@ -136,7 +140,7 @@ def update_plots(table):
             plots[plots.index(None)] = name
 
 
-# Buttons
+# Buttons and tabs
 
 
 def get_choices(table):
@@ -177,6 +181,26 @@ def clicked_choice(table, position):
     return None
 
 
+def tab_rect(index):
+    """Return where a tab goes. The first one is on the left."""
+    left, top = config.TABS_POSITION
+    width, height = config.TAB_SIZE
+    return pygame.Rect(left + index * (width + config.TAB_GAP), top, width, height)
+
+
+def handle_click(table, position):
+    """Switch tabs or press a button, depending on where the click was."""
+    for index, tab in enumerate(config.TABS):
+        if tab_rect(index).collidepoint(position):
+            table.tab = tab
+            return
+
+    if table.tab == "game":
+        choice = clicked_choice(table, position)
+        if choice is not None:
+            make_choice(table, choice)
+
+
 # Drawing
 
 
@@ -197,22 +221,13 @@ def draw_top(screen, fonts, table):
         left += config.RESOURCE_WIDTH
 
 
-def draw_board(screen, fonts, table):
-    """Draw every plot, with a building's color and name if it has one."""
-    left, top = config.BOARD_POSITION
-    step = config.PLOT_SIZE + config.PLOT_GAP
-    for index, building in enumerate(table.plots):
-        row, column = divmod(index, config.BOARD_COLUMNS)
-        plot = pygame.Rect(
-            left + column * step, top + row * step, config.PLOT_SIZE, config.PLOT_SIZE
-        )
-        if building is None:
-            pygame.draw.rect(screen, config.EMPTY_PLOT_COLOR, plot)
-        else:
-            pygame.draw.rect(screen, config.BUILDINGS[building]["color"], plot)
-            for line, word in enumerate(building.split()):
-                position = (plot.x + 5, plot.y + 5 + line * config.PLOT_TEXT_SIZE)
-                draw_text(screen, fonts["plot"], word, position)
+def draw_tabs(screen, fonts, table):
+    """Draw the tabs, with the open one in a brighter color."""
+    for index, tab in enumerate(config.TABS):
+        rect = tab_rect(index)
+        color = config.BUTTON_COLOR if tab == table.tab else config.OTHER_TAB_COLOR
+        pygame.draw.rect(screen, color, rect)
+        draw_text(screen, fonts["text"], tab.capitalize(), (rect.x + 10, rect.y + 9))
 
 
 def draw_buttons(screen, fonts, table):
@@ -240,13 +255,17 @@ def draw_messages(screen, fonts, table):
         top += config.LINE_HEIGHT
 
 
-def draw(screen, fonts, table):
-    """Draw the whole window, then show it."""
+def draw(screen, fonts, rules, table):
+    """Draw the tab that is open, then show it."""
     screen.fill(config.BACKGROUND_COLOR)
-    draw_top(screen, fonts, table)
-    draw_board(screen, fonts, table)
-    draw_buttons(screen, fonts, table)
-    draw_messages(screen, fonts, table)
+    draw_tabs(screen, fonts, table)
+    if table.tab == "rules":
+        rules_page.draw_rules(screen, rules, table.scroll)
+    else:
+        draw_top(screen, fonts, table)
+        town.draw_town(screen, table.plots)
+        draw_buttons(screen, fonts, table)
+        draw_messages(screen, fonts, table)
     pygame.display.flip()
 
 
@@ -257,8 +276,8 @@ def main():
     fonts = {
         "text": pygame.font.Font(None, config.TEXT_SIZE),
         "heading": pygame.font.Font(None, config.HEADING_SIZE),
-        "plot": pygame.font.Font(None, config.PLOT_TEXT_SIZE),
     }
+    rules = rules_page.make_page(fonts)
     clock = pygame.time.Clock()
 
     table = Table(game.new_game())
@@ -270,11 +289,12 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == pygame.BUTTON_LEFT:
-                choice = clicked_choice(table, event.pos)
-                if choice is not None:
-                    make_choice(table, choice)
+                handle_click(table, event.pos)
+            elif event.type == pygame.MOUSEWHEEL and table.tab == "rules":
+                scroll = table.scroll - event.y * config.SCROLL_SPEED
+                table.scroll = rules_page.limit_scroll(rules, scroll)
 
-        draw(screen, fonts, table)
+        draw(screen, fonts, rules, table)
         clock.tick(config.FRAMES_PER_SECOND)
 
     pygame.quit()

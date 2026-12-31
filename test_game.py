@@ -163,6 +163,10 @@ def test_cannot_build_when_one_required_building_short(name):
             game.build(player, name)
 
 
+def test_every_building_can_be_drawn():
+    assert set(config.BUILDING_SHAPES) == set(config.BUILDINGS)
+
+
 # Science
 
 
