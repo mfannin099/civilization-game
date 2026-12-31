@@ -28,7 +28,7 @@ RESOURCE_FOR_TOTAL = {
     12: "any",
 }
 
-# Change, add or remove a building here. Nothing else mentions them by name.
+# Change or add a building here.
 #   cost:     what you pay once
 #   requires: buildings you must already own (you keep them)
 #   per_turn: resources it gives you every turn
@@ -55,7 +55,7 @@ BUILDINGS = {
     "library": {
         "cost": {"stone": 4, "gold": 1},
         "requires": {},
-        "per_turn": {"science": 2},
+        "per_turn": {"science": 1},
         "per_roll": 0,
         "food_needed": 0,
         "points": 0,
@@ -76,6 +76,14 @@ BUILDINGS = {
         "food_needed": 0,
         "points": 2,
     },
+    "lumber mill": {
+        "cost": {"stone": 4},
+        "requires": {},
+        "per_turn": {"wood": 1},
+        "per_roll": 0,
+        "food_needed": 0,
+        "points": 0,
+    },
     "stone quarry": {
         "cost": {"wood": 3},
         "requires": {"farm": 2, "house": 3},
@@ -86,13 +94,16 @@ BUILDINGS = {
     },
     "gold mine": {
         "cost": {"wood": 3, "stone": 2},
-        "requires": {"farm": 4, "house": 7},
+        "requires": {"farm": 4, "house": 6},
         "per_turn": {"gold": 2},
         "per_roll": 0,
         "food_needed": 0,
         "points": 0,
     },
 }
+
+# All you can build on a turn when you couldn't pay all your food.
+HUNGRY_CAN_BUILD = ["farm"]
 
 # What you unlock at each science level. Science is never spent.
 #   upgrades: building settings that replace the ones in BUILDINGS
@@ -138,11 +149,12 @@ STORM_HOUSES_LOST = 1
 
 @dataclass
 class Player:
-    """What one player owns, and how much food they have failed to pay."""
+    """What one player owns, and how well they have fed their people."""
 
     resources: dict[str, int]
     buildings: dict[str, int]
     unpaid_food: int = 0
+    is_hungry: bool = False
 
 
 @dataclass
@@ -311,8 +323,10 @@ def feed(player):
     needed = food_needed(player)
     paid = min(needed, player.resources["food"])
     player.resources["food"] -= paid
-    player.unpaid_food += needed - paid
-    return needed - paid
+    short = needed - paid
+    player.unpaid_food += short
+    player.is_hungry = short > 0
+    return short
 
 
 # Building
@@ -331,7 +345,9 @@ def is_unlocked(player, building):
 
 
 def can_build(player, building):
-    """Return True if the building is unlocked and the player can pay for it."""
+    """Return True if the building is unlocked, affordable and allowed this turn."""
+    if player.is_hungry and building not in HUNGRY_CAN_BUILD:
+        return False
     return is_unlocked(player, building) and can_afford(player, building)
 
 

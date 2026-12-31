@@ -13,7 +13,8 @@ You start with 2 food and nothing else.
    buildings give you.
 4. **Feed your people:** pay 1 food, plus 1 for each house. Lose 1 point for each
    food you can't pay.
-5. **Build:** buy as many buildings as you can afford.
+5. **Build:** buy as many buildings as you can afford. If you couldn't pay all
+   your food this turn, you can only build farms.
 
 ## What the dice pay
 
@@ -32,9 +33,10 @@ You start with 2 food and nothing else.
 | ------------ | --------------- | ----------------- | ------------------------------------------------- |
 | Farm         | 2 wood          |                   | +1 food every turn                                |
 | House        | 2 wood, 1 stone |                   | +1 to what each roll pays, but needs 1 food every turn |
-| Library      | 4 stone, 1 gold |                   | +2 science every turn                             |
+| Library      | 4 stone, 1 gold |                   | +1 science every turn                             |
+| Lumber mill  | 4 stone         |                   | +1 wood every turn                                |
 | Stone quarry | 3 wood          | 2 farms, 3 houses | +2 stone every turn                               |
-| Gold mine    | 3 wood, 2 stone | 4 farms, 7 houses | +2 gold every turn                                |
+| Gold mine    | 3 wood, 2 stone | 4 farms, 6 houses | +2 gold every turn                                |
 | Hall         | 4 wood, 1 gold  |                   | 2 points                                          |
 | Monument     | 6 stone, 4 gold |                   | 5 points                                          |
 

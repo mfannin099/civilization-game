@@ -87,6 +87,7 @@ def feed_step(player):
     if short:
         lost = short * game.POINTS_LOST_PER_UNPAID_FOOD
         print(f"  Your people need {needed} food. You're {short} short: -{lost} to your score")
+        print(f"  While they're hungry, you can only build: {', '.join(game.HUNGRY_CAN_BUILD)}")
     else:
         print(f"  Your people eat {needed} food")
 

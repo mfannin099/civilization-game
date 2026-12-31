@@ -105,6 +105,32 @@ def test_unpaid_food_adds_up_and_food_stops_at_zero():
     assert player.unpaid_food == 2 * needed - 1
 
 
+def test_hungry_people_only_build_farms():
+    player = make_player(food=0)
+    for resource in ["wood", "stone", "gold"]:
+        player.resources[resource] = 100
+    game.feed(player)
+    assert game.available_buildings(player) == game.HUNGRY_CAN_BUILD
+    with pytest.raises(ValueError):
+        game.build(player, "library")
+
+
+def test_paying_with_the_last_food_is_not_hungry():
+    player = make_player(food=game.FOOD_PER_TURN)
+    game.feed(player)
+    assert player.resources["food"] == 0
+    assert not player.is_hungry
+
+
+def test_hunger_ends_once_everyone_eats():
+    player = make_player(food=0)
+    game.feed(player)
+    assert player.is_hungry
+    player.resources["food"] = game.FOOD_PER_TURN
+    game.feed(player)
+    assert not player.is_hungry
+
+
 # Building. Each of these runs once for every building in the table.
 
 
