@@ -48,9 +48,9 @@ BUILDINGS = {
         "points": 0,
     },
     "library": {
-        "cost": {"stone": 2, "gold": 1},
+        "cost": {"stone": 4, "gold": 1},
         "requires": {},
-        "per_turn": {"science": 1},
+        "per_turn": {"science": 2},
         "per_roll": 0,
         "points": 0,
     },
@@ -81,6 +81,39 @@ BUILDINGS = {
         "per_turn": {"gold": 2},
         "per_roll": 0,
         "points": 0,
+    },
+}
+
+# What you unlock at each science level. Science is never spent.
+#   upgrades: building settings that replace the ones in BUILDINGS
+#   blocks:   setbacks that can no longer hurt you
+#   text:     what to tell the player, so keep it in step with the numbers
+POINTS_PER_TIER = 1
+SCIENCE_TIERS = {
+    5: {
+        "upgrades": {"farm": {"per_turn": {"food": 2}}},
+        "blocks": [],
+        "text": "Farms give +2 food each",
+    },
+    10: {
+        "upgrades": {"house": {"per_roll": 2}},
+        "blocks": [],
+        "text": "Houses add +2 to each roll",
+    },
+    15: {
+        "upgrades": {},
+        "blocks": ["storm", "earthquake"],
+        "text": "Storms and earthquakes can't hurt you",
+    },
+    20: {
+        "upgrades": {"hall": {"points": 3}},
+        "blocks": [],
+        "text": "Halls are worth 3 points",
+    },
+    25: {
+        "upgrades": {"monument": {"points": 8}},
+        "blocks": [],
+        "text": "Monuments are worth 8 points",
     },
 }
 
@@ -137,7 +170,36 @@ def is_over(state):
 
 def building_points(player):
     """Return the points a player's buildings are worth."""
-    return sum(BUILDINGS[name]["points"] * count for name, count in player.buildings.items())
+    points = 0
+    for name, count in player.buildings.items():
+        points += building_settings(player, name)["points"] * count
+    return points
+
+
+def science_points(player):
+    """Return the points a player gets for the science tiers they reached."""
+    return POINTS_PER_TIER * len(reached_tiers(player))
+
+
+# Science
+
+
+def reached_tiers(player):
+    """Return the science levels the player has reached, lowest first."""
+    return [level for level in SCIENCE_TIERS if player.resources["science"] >= level]
+
+
+def building_settings(player, building):
+    """Return a building's settings, including the player's science upgrades."""
+    settings = dict(BUILDINGS[building])
+    for level in reached_tiers(player):
+        settings.update(SCIENCE_TIERS[level]["upgrades"].get(building, {}))
+    return settings
+
+
+def is_protected(player, setback):
+    """Return True if the player's science stops this setback."""
+    return any(setback in SCIENCE_TIERS[level]["blocks"] for level in reached_tiers(player))
 
 
 # Setbacks
@@ -152,6 +214,9 @@ def roll_setback():
 
 def apply_setback(player, setback):
     """Take away what the setback costs the player. Return what they lost."""
+    if is_protected(player, setback):
+        return {}
+
     if setback == "famine":
         lost = player.resources["food"] // 2
         player.resources["food"] -= lost
@@ -190,7 +255,7 @@ def collect_roll(player, resource):
     """Give the player what a roll pays. Return the amount."""
     amount = RESOURCES_PER_ROLL
     for name, count in player.buildings.items():
-        amount += BUILDINGS[name]["per_roll"] * count
+        amount += building_settings(player, name)["per_roll"] * count
 
     player.resources[resource] += amount
     return amount
@@ -200,7 +265,7 @@ def collect_bonuses(player):
     """Give the player what their buildings make each turn. Return the amounts."""
     bonuses = {}
     for name, count in player.buildings.items():
-        for resource, amount in BUILDINGS[name]["per_turn"].items():
+        for resource, amount in building_settings(player, name)["per_turn"].items():
             if count > 0:
                 bonuses[resource] = bonuses.get(resource, 0) + amount * count
 

@@ -73,8 +73,16 @@ def suffer_setback(player, setback):
     print()
 
 
+def show_new_tiers(player, old_tiers):
+    """Announce any science tiers the player has just reached."""
+    for level in game.reached_tiers(player):
+        if level not in old_tiers:
+            print(f"  *** SCIENCE {level}! {game.SCIENCE_TIERS[level]['text']}. ***")
+
+
 def take_turn(player):
     """Play one turn for the person at the keyboard."""
+    old_tiers = game.reached_tiers(player)
     input("Press Enter to roll ")
     dice = game.roll_dice(game.DICE_PER_ROLL)
     print()
@@ -89,6 +97,7 @@ def take_turn(player):
     bonuses = game.collect_bonuses(player)
     if bonuses:
         print(f"  Your buildings make {describe(bonuses)}")
+    show_new_tiers(player, old_tiers)
     show_player(player)
 
     build_step(player)
@@ -111,6 +120,7 @@ def main():
     for player in state.players:
         show_player(player)
         print(f"  Points from buildings: {game.building_points(player)}")
+        print(f"  Points from science: {game.science_points(player)}")
 
 
 if __name__ == "__main__":

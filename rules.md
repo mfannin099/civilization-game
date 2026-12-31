@@ -1,58 +1,77 @@
 # Rules
 
-Single player, 15 turns, highest score wins. You start with 2 food.
+Roll dice, collect resources and build. You have 15 turns to score as many
+points as you can.
 
-These are the rules for the finished game, which is being built one version at a
-time. The numbers are first guesses and will change as we test the balance.
+You start with 2 food and nothing else.
+
+> **Not in the game yet:** feeding your people and the final score. Both arrive in
+> version 4. Everything else here works now.
 
 ## Each turn
 
-1. **Setback:** once in a while, something bad happens. See the table below.
-2. **Roll** two six-sided dice and add them up.
-3. **Collect** 3 of the resource your total pays, plus any building bonuses.
-4. **Feed your people:** pay 1 food, plus 1 per house. Lose 1 point for each
-   food you can't pay.
-5. **Build** anything you can afford.
+1. **Setback:** once in a while, something bad happens.
+2. **Roll:** roll two six-sided dice and add them up.
+3. **Collect:** take 3 of the resource your total pays, plus whatever your
+   buildings give you.
+4. **Feed your people** *(version 4)*: pay 1 food, plus 1 for each house. Lose 1
+   point for each food you can't pay.
+5. **Build:** buy as many buildings as you can afford.
 
-## Setbacks
+## What the dice pay
 
-| Setback    | Chance each turn | What you lose                            |
-| ---------- | ---------------- | ---------------------------------------- |
-| Famine     | 1 in 15          | Half your food, rounded down             |
-| Storm      | 1 in 20          | 1 house                                  |
-| Earthquake | 1 in 50          | 1 building, picked at random from all you own |
-
-- At most one setback happens per turn, before you roll.
-- If you have nothing to lose, nothing happens.
-- Losing farms or houses doesn't take away a stone quarry or gold mine you have
-  already built.
-
-## What each total pays
-
-| Total   | You get                       | Chance       |
-| ------- | ----------------------------- | ------------ |
-| 7       | 3 food                        | 6 in 36, 17% |
-| 6 or 8  | 3 wood                        | 10 in 36, 28% |
-| 5 or 9  | 3 stone                       | 8 in 36, 22% |
-| 4 or 10 | 3 gold                        | 6 in 36, 17% |
-| 3 or 11 | 3 science                     | 4 in 36, 11% |
-| 2 or 12 | 3 of any one resource you pick | 2 in 36, 6%  |
+| Total   | You get                        | Chance |
+| ------- | ------------------------------ | ------ |
+| 7       | 3 food                         | 17%    |
+| 6 or 8  | 3 wood                         | 28%    |
+| 5 or 9  | 3 stone                        | 22%    |
+| 4 or 10 | 3 gold                         | 17%    |
+| 3 or 11 | 3 science                      | 11%    |
+| 2 or 12 | 3 of any one resource you pick | 6%     |
 
 ## Buildings
 
-| Building     | Cost            | Needs first         | Effect                                                  |
-| ------------ | --------------- | ------------------- | ------------------------------------------------------- |
-| Farm         | 2 wood          |                     | +1 food every turn                                      |
-| House        | 2 wood, 1 stone |                     | +1 to what each roll pays, but +1 food to pay each turn |
-| Library      | 2 stone, 1 gold |                     | +1 science every turn                                   |
-| Monument     | 6 stone, 4 gold |                     | 5 points                                                |
-| Hall         | 4 wood, 1 gold  |                     | 2 points                                                |
-| Stone quarry | 3 wood          | 2 farms, 3 houses   | +2 stone every turn                                     |
-| Gold mine    | 3 wood, 2 stone | 4 farms, 7 houses   | +2 gold every turn                                      |
+| Building     | Cost            | You must own      | What it does            |
+| ------------ | --------------- | ----------------- | ----------------------- |
+| Farm         | 2 wood          |                   | +1 food every turn      |
+| House        | 2 wood, 1 stone |                   | +1 to what each roll pays |
+| Library      | 4 stone, 1 gold |                   | +2 science every turn   |
+| Stone quarry | 3 wood          | 2 farms, 3 houses | +2 stone every turn     |
+| Gold mine    | 3 wood, 2 stone | 4 farms, 7 houses | +2 gold every turn      |
+| Hall         | 4 wood, 1 gold  |                   | 2 points                |
+| Monument     | 6 stone, 4 gold |                   | 5 points                |
 
-"Needs first" means you must already own those buildings. You keep them.
+- You can build several of the same kind.
+- A new building starts working on your next turn.
+- Each house is also one more food to pay every turn, from version 4.
+- You only need the farms and houses for a quarry or mine when you build it. You
+  keep them, and losing one later doesn't matter.
 
-You can build as many as you can afford, including several of the same kind. A
-building starts working on your next turn.
+## Science
 
-Science has no use until version 7.
+You never spend science. Reaching a level gives you 1 point and an upgrade that
+lasts for the rest of the game, including for buildings you already own.
+
+| Science | Upgrade                                 |
+| ------- | --------------------------------------- |
+| 5       | Farms give +2 food each, up from +1     |
+| 10      | Houses add +2 to each roll, up from +1  |
+| 15      | Storms and earthquakes can't hurt you   |
+| 20      | Halls are worth 3 points, up from 2     |
+| 25      | Monuments are worth 8 points, up from 5 |
+
+## Setbacks
+
+| Setback    | Chance each turn | What you lose                |
+| ---------- | ---------------- | ---------------------------- |
+| Famine     | 1 in 15          | Half your food, rounded down |
+| Storm      | 1 in 20          | 1 house                      |
+| Earthquake | 1 in 50          | 1 of your buildings, at random |
+
+At most one setback happens per turn. If you have nothing to lose, you lose
+nothing.
+
+## Scoring
+
+Your score is the points from your buildings, plus 1 for each science level you
+reached. From version 4, you also lose 1 point for each food you couldn't pay.
