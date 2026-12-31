@@ -1,14 +1,13 @@
 """Play the game in the terminal. Run with: uv run play_text.py"""
 
+import config
 import game
-
-LINE_WIDTH = 50
 
 
 def show_heading(text):
     """Print a line across the screen with `text` in the middle."""
     print()
-    print(f" {text} ".center(LINE_WIDTH, "="))
+    print(f" {text} ".center(config.LINE_WIDTH, "="))
 
 
 def describe(amounts):
@@ -30,10 +29,10 @@ def show_player(player):
 
 def ask_for_resource():
     """Ask which resource to take, until the answer is a real one."""
-    options = ", ".join(game.RESOURCES)
+    options = ", ".join(config.RESOURCES)
     while True:
         choice = input(f"Pick a resource ({options}): ").strip().lower()
-        if choice in game.RESOURCES:
+        if choice in config.RESOURCES:
             return choice
         print("That isn't one of the resources.")
 
@@ -42,7 +41,7 @@ def ask_for_building(options):
     """Ask what to build. Return None if the player is finished."""
     print("  You can build:")
     for name in options:
-        print(f"    {name.ljust(14)}{describe(game.BUILDINGS[name]['cost'])}")
+        print(f"    {name.ljust(14)}{describe(config.BUILDINGS[name]['cost'])}")
     print()
     while True:
         choice = input("Build what? (Enter to finish) ").strip().lower()
@@ -77,7 +76,7 @@ def show_new_tiers(player, old_tiers):
     """Announce any science tiers the player has just reached."""
     for level in game.reached_tiers(player):
         if level not in old_tiers:
-            print(f"  *** SCIENCE {level}! {game.SCIENCE_TIERS[level]['text']}. ***")
+            print(f"  *** SCIENCE {level}! {config.SCIENCE_TIERS[level]['text']}. ***")
 
 
 def feed_step(player):
@@ -85,9 +84,9 @@ def feed_step(player):
     needed = game.food_needed(player)
     short = game.feed(player)
     if short:
-        lost = short * game.POINTS_LOST_PER_UNPAID_FOOD
+        lost = short * config.POINTS_LOST_PER_UNPAID_FOOD
         print(f"  Your people need {needed} food. You're {short} short: -{lost} to your score")
-        print(f"  While they're hungry, you can only build: {', '.join(game.HUNGRY_CAN_BUILD)}")
+        print(f"  While they're hungry, you can only build: {', '.join(config.HUNGRY_CAN_BUILD)}")
     else:
         print(f"  Your people eat {needed} food")
 
@@ -104,7 +103,7 @@ def take_turn(player):
     """Play one turn for the person at the keyboard."""
     old_tiers = game.reached_tiers(player)
     input("Press Enter to roll ")
-    dice = game.roll_dice(game.DICE_PER_ROLL)
+    dice = game.roll_dice(config.DICE_PER_ROLL)
     print()
     print(f"  You rolled {dice[0]} + {dice[1]} = {sum(dice)}")
 
@@ -126,10 +125,10 @@ def take_turn(player):
 
 def main():
     state = game.new_game()
-    print(f"You start with {game.STARTING_FOOD} food.")
+    print(f"You start with {config.STARTING_FOOD} food.")
 
     while not game.is_over(state):
-        show_heading(f"Turn {state.turn} of {game.TOTAL_TURNS}")
+        show_heading(f"Turn {state.turn} of {config.TOTAL_TURNS}")
         setback = game.roll_setback()
         for player in state.players:
             if setback:

@@ -21,7 +21,8 @@ the finished game, so teach as you go.
 
 The full rules are in `rules.md`, loaded here: @rules.md
 
-Keep the numbers easy to change. When a rule or number changes, update
+Keep the numbers easy to change: they all live in `config.py`. When a number
+changes, update `rules.md` and `config.py` together. When a rule changes, update
 `rules.md` and `game.py` together.
 
 ## Planned: bots
@@ -55,11 +56,13 @@ Don't build the bots until I ask.
 ## Structure
 
 - `rules.md`: the rules in plain English, for players.
-- `game.py`: rules only. No pygame, print or input here.
+- `config.py`: every number and table you can change. No logic here.
+- `game.py`: rules only. No pygame, print or input here. Use settings as
+  `config.NAME`.
 - `play_text.py`: terminal version.
 - `play_pygame.py`: visual version, added in version 6.
 - `test_game.py`: tests for the rules. Run them with `uv run pytest`. Read numbers
-  from the tables in `game.py`, so changing a price doesn't break a test.
+  from `config.py`, so changing a price doesn't break a test.
 
 ## Setup
 

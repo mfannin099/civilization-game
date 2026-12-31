@@ -1,11 +1,12 @@
 """Tests for the rules in game.py. Run with: uv run pytest
 
-Where possible, these read numbers from the tables in game.py. Changing a price
-won't break a test, but breaking a rule will.
+Where possible, these read numbers from config.py. Changing a price won't break a
+test, but breaking a rule will.
 """
 
 import pytest
 
+import config
 import game
 
 
@@ -21,8 +22,8 @@ def make_player(food=0, science=0, **buildings):
 def player_who_can_build(name):
     """Return a player with exactly what `name` costs and requires."""
     player = make_player()
-    player.resources.update(game.BUILDINGS[name]["cost"])
-    player.buildings.update(game.BUILDINGS[name]["requires"])
+    player.resources.update(config.BUILDINGS[name]["cost"])
+    player.buildings.update(config.BUILDINGS[name]["requires"])
     return player
 
 
@@ -31,8 +32,8 @@ def player_who_can_build(name):
 
 def test_player_starts_with_only_food():
     player = game.new_player()
-    assert player.resources["food"] == game.STARTING_FOOD
-    assert sum(player.resources.values()) == game.STARTING_FOOD
+    assert player.resources["food"] == config.STARTING_FOOD
+    assert sum(player.resources.values()) == config.STARTING_FOOD
     assert sum(player.buildings.values()) == 0
 
 
@@ -42,7 +43,7 @@ def test_game_lasts_the_right_number_of_turns():
     while not game.is_over(state):
         turns += 1
         game.end_turn(state)
-    assert turns == game.TOTAL_TURNS
+    assert turns == config.TOTAL_TURNS
 
 
 # Rolling and collecting
@@ -51,33 +52,33 @@ def test_game_lasts_the_right_number_of_turns():
 def test_dice_only_land_on_real_faces():
     dice = game.roll_dice(1000)
     assert len(dice) == 1000
-    assert set(dice) <= set(game.DIE_FACES)
+    assert set(dice) <= set(config.DIE_FACES)
 
 
 def test_every_possible_total_pays_something():
-    for first in game.DIE_FACES:
-        for second in game.DIE_FACES:
+    for first in config.DIE_FACES:
+        for second in config.DIE_FACES:
             resource = game.resource_for_roll([first, second])
-            assert resource in game.RESOURCES or resource == "any"
+            assert resource in config.RESOURCES or resource == "any"
 
 
 def test_roll_pays_the_basic_amount():
     player = make_player()
     game.collect_roll(player, "wood")
-    assert player.resources["wood"] == game.RESOURCES_PER_ROLL
+    assert player.resources["wood"] == config.RESOURCES_PER_ROLL
 
 
 def test_each_house_adds_to_the_roll():
     player = make_player(house=2)
     game.collect_roll(player, "wood")
-    extra = 2 * game.BUILDINGS["house"]["per_roll"]
-    assert player.resources["wood"] == game.RESOURCES_PER_ROLL + extra
+    extra = 2 * config.BUILDINGS["house"]["per_roll"]
+    assert player.resources["wood"] == config.RESOURCES_PER_ROLL + extra
 
 
 def test_farms_make_food_every_turn():
     player = make_player(farm=3)
     game.collect_bonuses(player)
-    assert player.resources["food"] == 3 * game.BUILDINGS["farm"]["per_turn"]["food"]
+    assert player.resources["food"] == 3 * config.BUILDINGS["farm"]["per_turn"]["food"]
 
 
 # Feeding
@@ -86,14 +87,14 @@ def test_farms_make_food_every_turn():
 def test_feeding_takes_food():
     player = make_player(food=5)
     assert game.feed(player) == 0
-    assert player.resources["food"] == 5 - game.FOOD_PER_TURN
+    assert player.resources["food"] == 5 - config.FOOD_PER_TURN
     assert player.unpaid_food == 0
 
 
 def test_each_house_needs_more_food():
     player = make_player(house=3)
-    extra = 3 * game.BUILDINGS["house"]["food_needed"]
-    assert game.food_needed(player) == game.FOOD_PER_TURN + extra
+    extra = 3 * config.BUILDINGS["house"]["food_needed"]
+    assert game.food_needed(player) == config.FOOD_PER_TURN + extra
 
 
 def test_unpaid_food_adds_up_and_food_stops_at_zero():
@@ -110,13 +111,13 @@ def test_hungry_people_only_build_farms():
     for resource in ["wood", "stone", "gold"]:
         player.resources[resource] = 100
     game.feed(player)
-    assert game.available_buildings(player) == game.HUNGRY_CAN_BUILD
+    assert game.available_buildings(player) == config.HUNGRY_CAN_BUILD
     with pytest.raises(ValueError):
         game.build(player, "library")
 
 
 def test_paying_with_the_last_food_is_not_hungry():
-    player = make_player(food=game.FOOD_PER_TURN)
+    player = make_player(food=config.FOOD_PER_TURN)
     game.feed(player)
     assert player.resources["food"] == 0
     assert not player.is_hungry
@@ -126,7 +127,7 @@ def test_hunger_ends_once_everyone_eats():
     player = make_player(food=0)
     game.feed(player)
     assert player.is_hungry
-    player.resources["food"] = game.FOOD_PER_TURN
+    player.resources["food"] = config.FOOD_PER_TURN
     game.feed(player)
     assert not player.is_hungry
 
@@ -134,7 +135,7 @@ def test_hunger_ends_once_everyone_eats():
 # Building. Each of these runs once for every building in the table.
 
 
-@pytest.mark.parametrize("name", game.BUILDINGS)
+@pytest.mark.parametrize("name", config.BUILDINGS)
 def test_building_takes_its_cost(name):
     player = player_who_can_build(name)
     owned_before = player.buildings[name]
@@ -143,9 +144,9 @@ def test_building_takes_its_cost(name):
     assert sum(player.resources.values()) == 0
 
 
-@pytest.mark.parametrize("name", game.BUILDINGS)
+@pytest.mark.parametrize("name", config.BUILDINGS)
 def test_cannot_build_when_one_resource_short(name):
-    for resource in game.BUILDINGS[name]["cost"]:
+    for resource in config.BUILDINGS[name]["cost"]:
         player = player_who_can_build(name)
         player.resources[resource] -= 1
         assert name not in game.available_buildings(player)
@@ -153,9 +154,9 @@ def test_cannot_build_when_one_resource_short(name):
             game.build(player, name)
 
 
-@pytest.mark.parametrize("name", game.BUILDINGS)
+@pytest.mark.parametrize("name", config.BUILDINGS)
 def test_cannot_build_when_one_required_building_short(name):
-    for required in game.BUILDINGS[name]["requires"]:
+    for required in config.BUILDINGS[name]["requires"]:
         player = player_who_can_build(name)
         player.buildings[required] -= 1
         with pytest.raises(ValueError):
@@ -165,25 +166,25 @@ def test_cannot_build_when_one_required_building_short(name):
 # Science
 
 
-@pytest.mark.parametrize("level", game.SCIENCE_TIERS)
+@pytest.mark.parametrize("level", config.SCIENCE_TIERS)
 def test_tier_starts_exactly_at_its_level(level):
     assert level not in game.reached_tiers(make_player(science=level - 1))
     assert level in game.reached_tiers(make_player(science=level))
 
 
-@pytest.mark.parametrize("level", game.SCIENCE_TIERS)
+@pytest.mark.parametrize("level", config.SCIENCE_TIERS)
 def test_tier_upgrades_buildings(level):
     player = make_player(science=level)
-    for name, upgrade in game.SCIENCE_TIERS[level]["upgrades"].items():
+    for name, upgrade in config.SCIENCE_TIERS[level]["upgrades"].items():
         settings = game.building_settings(player, name)
         for setting, value in upgrade.items():
             assert settings[setting] == value
 
 
 def test_upgrades_only_help_the_player_who_earned_them():
-    expert = make_player(science=max(game.SCIENCE_TIERS))
+    expert = make_player(science=max(config.SCIENCE_TIERS))
     beginner = make_player()
-    for tier in game.SCIENCE_TIERS.values():
+    for tier in config.SCIENCE_TIERS.values():
         for name in tier["upgrades"]:
             upgraded = game.building_settings(expert, name)
             assert game.building_settings(beginner, name) != upgraded
@@ -202,7 +203,7 @@ def test_famine_takes_half_the_food_rounded_down(food, left):
 def test_storm_takes_houses_but_nothing_else():
     player = make_player(house=3, farm=2)
     game.apply_setback(player, "storm")
-    assert player.buildings["house"] == 3 - game.STORM_HOUSES_LOST
+    assert player.buildings["house"] == 3 - config.STORM_HOUSES_LOST
     assert player.buildings["farm"] == 2
 
 
@@ -212,23 +213,23 @@ def test_earthquake_takes_one_building():
     assert sum(player.buildings.values()) == 2
 
 
-@pytest.mark.parametrize("setback", game.SETBACK_CHANCES)
+@pytest.mark.parametrize("setback", config.SETBACK_CHANCES)
 def test_setback_is_harmless_with_nothing_to_lose(setback):
     assert game.apply_setback(make_player(), setback) == {}
 
 
-@pytest.mark.parametrize("level", game.SCIENCE_TIERS)
+@pytest.mark.parametrize("level", config.SCIENCE_TIERS)
 def test_science_blocks_setbacks(level):
-    for setback in game.SCIENCE_TIERS[level]["blocks"]:
+    for setback in config.SCIENCE_TIERS[level]["blocks"]:
         player = make_player(science=level, house=2)
         assert game.apply_setback(player, setback) == {}
         assert player.buildings["house"] == 2
 
 
 def test_roll_setback_follows_the_chances(monkeypatch):
-    monkeypatch.setattr(game, "SETBACK_CHANCES", {"famine": 1})
+    monkeypatch.setattr(config, "SETBACK_CHANCES", {"famine": 1})
     assert game.roll_setback() == "famine"
-    monkeypatch.setattr(game, "SETBACK_CHANCES", {"famine": 0})
+    monkeypatch.setattr(config, "SETBACK_CHANCES", {"famine": 0})
     assert game.roll_setback() is None
 
 
@@ -236,11 +237,11 @@ def test_roll_setback_follows_the_chances(monkeypatch):
 
 
 def test_final_score_adds_points_and_subtracts_hunger():
-    player = make_player(monument=1, hall=2, science=min(game.SCIENCE_TIERS))
+    player = make_player(monument=1, hall=2, science=min(config.SCIENCE_TIERS))
     player.unpaid_food = 3
-    buildings = game.BUILDINGS["monument"]["points"] + 2 * game.BUILDINGS["hall"]["points"]
-    hunger = 3 * game.POINTS_LOST_PER_UNPAID_FOOD
-    assert game.final_score(player) == buildings + game.POINTS_PER_TIER - hunger
+    buildings = config.BUILDINGS["monument"]["points"] + 2 * config.BUILDINGS["hall"]["points"]
+    hunger = 3 * config.POINTS_LOST_PER_UNPAID_FOOD
+    assert game.final_score(player) == buildings + config.POINTS_PER_TIER - hunger
 
 
 def test_final_score_can_be_negative():
