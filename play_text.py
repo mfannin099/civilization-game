@@ -2,6 +2,14 @@
 
 import game
 
+LINE_WIDTH = 50
+
+
+def show_heading(text):
+    """Print a line across the screen with `text` in the middle."""
+    print()
+    print(f" {text} ".center(LINE_WIDTH, "="))
+
 
 def describe(amounts):
     """Turn {"wood": 2, "stone": 1} into "2 wood, 1 stone"."""
@@ -9,11 +17,15 @@ def describe(amounts):
 
 
 def show_player(player):
-    """Print the player's resources, and their buildings if they have any."""
-    print(f"Resources: {describe(player.resources)}")
-    owned = {name: count for name, count in player.buildings.items() if count > 0}
+    """Print the player's resources in columns, then any buildings."""
+    print()
+    print("".join(name.rjust(9) for name in player.resources))
+    print("".join(str(amount).rjust(9) for amount in player.resources.values()))
+    print()
+    owned = [f"{name} x{count}" for name, count in player.buildings.items() if count > 0]
     if owned:
-        print(f"Buildings: {describe(owned)}")
+        print(f"  Buildings: {', '.join(owned)}")
+        print()
 
 
 def ask_for_resource():
@@ -28,9 +40,10 @@ def ask_for_resource():
 
 def ask_for_building(options):
     """Ask what to build. Return None if the player is finished."""
-    print("You can build:")
+    print("  You can build:")
     for name in options:
-        print(f"  {name}: {describe(game.BUILDINGS[name]['cost'])}")
+        print(f"    {name.ljust(10)}{describe(game.BUILDINGS[name]['cost'])}")
+    print()
     while True:
         choice = input("Build what? (Enter to finish) ").strip().lower()
         if choice == "":
@@ -47,7 +60,8 @@ def build_step(player):
         if choice is None:
             return
         game.build(player, choice)
-        print(f"You built a {choice}.")
+        print()
+        print(f"  You built a {choice}.")
         show_player(player)
 
 
@@ -55,17 +69,18 @@ def take_turn(player):
     """Play one turn for the person at the keyboard."""
     input("Press Enter to roll ")
     dice = game.roll_dice(game.DICE_PER_ROLL)
-    print(f"You rolled {dice[0]} + {dice[1]} = {sum(dice)}")
+    print()
+    print(f"  You rolled {dice[0]} + {dice[1]} = {sum(dice)}")
 
     resource = game.resource_for_roll(dice)
     if resource == "any":
         resource = ask_for_resource()
 
     amount = game.collect_roll(player, resource)
-    print(f"You get {amount} {resource}")
+    print(f"  You get {amount} {resource}")
     bonuses = game.collect_bonuses(player)
     if bonuses:
-        print(f"Your buildings make {describe(bonuses)}")
+        print(f"  Your buildings make {describe(bonuses)}")
     show_player(player)
 
     build_step(player)
@@ -75,15 +90,15 @@ def main():
     state = game.new_game()
 
     while not game.is_over(state):
-        print(f"\nTurn {state.turn} of {game.TOTAL_TURNS}")
+        show_heading(f"Turn {state.turn} of {game.TOTAL_TURNS}")
         for player in state.players:
             take_turn(player)
         game.end_turn(state)
 
-    print("\nGame over. You finished with:")
+    show_heading("Game over")
     for player in state.players:
         show_player(player)
-        print(f"Points from buildings: {game.building_points(player)}")
+        print(f"  Points from buildings: {game.building_points(player)}")
 
 
 if __name__ == "__main__":
