@@ -9,7 +9,7 @@ import config
 import game
 import rules_page
 import town
-from play_text import describe
+from play_text import describe, describe_event
 
 # The question to show at each step of a turn.
 PROMPTS = {
@@ -34,8 +34,9 @@ class Table:
     step: str = "roll"
     plots: list = field(default_factory=empty_plots)
     messages: list = field(default_factory=list)
-    lifespans: list = field(default_factory=list)
-    falls: list = field(default_factory=list)
+    ending: game.Ending | None = None
+    events: list = field(default_factory=list)  # what is still to come in the ending
+    fall_plots: dict = field(default_factory=dict)
     year: float = 0
     best: int = field(default_factory=best_score.load_best)
     is_new_best: bool = False
@@ -127,16 +128,16 @@ def end_turn(table):
 
 
 def start_ending(table):
-    """Decide when each building will fall, and start the clock."""
-    player = table.player
+    """Decide everything that will happen, and start the clock."""
     table.step = "ending"
-    table.lifespans = game.roll_lifespans(player)
-    table.falls = game.fall_times(player, table.lifespans)
+    table.ending = game.play_out_years(table.player)
+    table.events = list(table.ending.events)
+    table.fall_plots = match_plots(table.plots, table.events)
 
     # Save now, so closing the window early can't lose a new best score.
-    table.is_new_best = best_score.save_if_best(game.years_lasted(player, table.lifespans))
+    table.is_new_best = best_score.save_if_best(table.ending.lasted)
 
-    extra = game.extra_years(player)
+    extra = game.extra_years(table.player)
     table.year = min(0, extra)
     if extra > 0:
         table.messages = [f"Years before anything fades, from food and science: {extra}"]
@@ -147,15 +148,17 @@ def start_ending(table):
 
 
 def pass_time(table, seconds):
-    """Move the years on, and take away any building whose time has come."""
+    """Move the years on, and take away any buildings whose time has come."""
     table.year += seconds * config.YEARS_PER_SECOND
-    while table.falls and table.year >= table.falls[0][2]:
-        building, _, year = table.falls.pop(0)
-        game.lose_building(table.player, building)
-        update_plots(table)
-        table.messages.append(f"Year {max(0, year)}: a {building} falls")
+    while table.events and table.year >= table.events[0].year:
+        event = table.events.pop(0)
+        table.messages.append(describe_event(event))
+        for building in event.fallen:
+            game.lose_building(table.player, building.name)
+            if building in table.fall_plots:
+                table.plots[table.fall_plots[building]] = None
 
-    if not table.falls and table.year >= game.years_lasted(table.player, table.lifespans):
+    if not table.events and table.year >= table.ending.lasted:
         table.step = "over"
         table.best = best_score.load_best()
         table.messages = score_lines(table)
@@ -172,11 +175,12 @@ def score_lines(table):
     """Return where the civilization's years came from, then the total."""
     player = table.player
     return [
-        f"Years from buildings: {game.building_years(table.lifespans)}",
+        f"Years from buildings: {table.ending.building_years}",
         f"Years from science: {game.science_years(player)}",
         f"Years from stored food: {game.food_years(player)}",
         f"Years lost to hunger: {game.hunger_years(player)}",
-        f"Years your civilization lasted: {game.years_lasted(player, table.lifespans)}",
+        f"Years lost to setbacks: {table.ending.setback_years}",
+        f"Years your civilization lasted: {table.ending.lasted}",
         "NEW BEST!" if table.is_new_best else f"Your best: {table.best}",
     ]
 
@@ -186,14 +190,31 @@ def last_plot(plots, building):
     return max(index for index, name in enumerate(plots) if name == building)
 
 
+def match_plots(plots, events):
+    """Return which plot each falling building stands on.
+
+    The last buildings to fall get the plots nearest the middle, so the town
+    shrinks inwards. In a very full town, the first to fall may have no plot.
+    """
+    free = list(plots)
+    matches = {}
+    for event in reversed(events):
+        for building in event.fallen:
+            if building.name in free:
+                matches[building] = free.index(building.name)
+                free[matches[building]] = None
+    return matches
+
+
 def fading_plot(table):
     """Return the plot that is fading and how faded it is, from 0 to 1, or None."""
-    if table.step != "ending" or not table.falls:
-        return None
-    building, start, end = table.falls[0]
-    if table.year < start:
-        return None
-    return last_plot(table.plots, building), (table.year - start) / (end - start)
+    for event in table.events:
+        for building in event.fallen:
+            has_started = building.fades_from is not None and building.fades_from <= table.year
+            if has_started and building in table.fall_plots:
+                faded = (table.year - building.fades_from) / building.lifespan
+                return table.fall_plots[building], faded
+    return None
 
 
 def update_plots(table):
@@ -290,8 +311,7 @@ def draw_top(screen, fonts, table):
     """Draw the turn or the year, and the player's resources."""
     heading = f"Turn {table.state.turn} of {game.total_turns(table.state)}"
     if table.step in ("ending", "over"):
-        lasted = game.years_lasted(table.player, table.lifespans)
-        heading = f"Year {min(max(0, int(table.year)), lasted)}"
+        heading = f"Year {min(max(0, int(table.year)), table.ending.lasted)}"
     draw_text(screen, fonts["heading"], heading, config.TURN_POSITION)
     if table.best:
         draw_text(screen, fonts["text"], f"Years to beat: {table.best}", config.BEST_POSITION)

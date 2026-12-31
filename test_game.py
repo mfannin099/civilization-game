@@ -91,10 +91,18 @@ def test_feeding_takes_food():
     assert player.unpaid_food == 0
 
 
-def test_each_house_needs_more_food():
+def test_each_house_needs_more_food(monkeypatch):
+    monkeypatch.setattr(config, "BUILDINGS_PER_EXTRA_FOOD", 100)
     player = make_player(house=3)
     extra = 3 * config.BUILDINGS["house"]["food_needed"]
     assert game.food_needed(player) == config.FOOD_PER_TURN + extra
+
+
+def test_bigger_towns_need_more_food():
+    size = config.BUILDINGS_PER_EXTRA_FOOD
+    assert game.food_needed(make_player(farm=size - 1)) == config.FOOD_PER_TURN
+    assert game.food_needed(make_player(farm=size - 1, hall=1)) == config.FOOD_PER_TURN + 1
+    assert game.food_needed(make_player(farm=size, hall=size)) == config.FOOD_PER_TURN + 2
 
 
 def test_unpaid_food_adds_up_and_food_stops_at_zero():
@@ -286,26 +294,62 @@ def test_every_building_falls_shortest_first():
     assert lifespans == sorted(lifespans, key=lambda lifespan: lifespan[1])
 
 
-def test_years_add_up():
-    player = make_player(food=3 * config.FOOD_PER_EXTRA_YEAR, science=min(config.SCIENCE_TIERS))
-    player.unpaid_food = 2
-    extra = 3 + config.YEARS_PER_TIER - 2 * config.YEARS_LOST_PER_UNPAID_FOOD
-    assert game.years_lasted(player, [("farm", 1), ("hall", 6)]) == 7 + extra
-
-
 def test_leftover_food_only_counts_in_full_years():
     assert game.food_years(make_player(food=config.FOOD_PER_EXTRA_YEAR - 1)) == 0
     assert game.food_years(make_player(food=config.FOOD_PER_EXTRA_YEAR)) == 1
 
 
-def test_buildings_fall_one_after_another():
-    player = make_player(food=2 * config.FOOD_PER_EXTRA_YEAR)
-    lifespans = [("farm", 1), ("house", 3)]
-    assert game.fall_times(player, lifespans) == [("farm", 2, 3), ("house", 3, 6)]
-    assert game.years_lasted(player, lifespans) == 6
+def set_year_setback(monkeypatch, name, chance, buildings_lost):
+    """Make this the only thing that can strike after the last turn."""
+    setback = {"chance": chance, "buildings_lost": buildings_lost}
+    monkeypatch.setattr(config, "YEAR_SETBACKS", {name: setback})
+
+
+def test_years_add_up(monkeypatch):
+    set_year_setback(monkeypatch, "war", chance=0, buildings_lost=1)
+    food = 3 * config.FOOD_PER_EXTRA_YEAR
+    player = make_player(food=food, science=min(config.SCIENCE_TIERS), hall=2)
+    player.unpaid_food = 2
+    extra = 3 + config.YEARS_PER_TIER - 2 * config.YEARS_LOST_PER_UNPAID_FOOD
+    ending = game.play_out_years(player)
+    assert ending.lasted == ending.building_years + extra
+    assert ending.setback_years == 0
+
+
+def test_buildings_fall_one_after_another(monkeypatch):
+    set_year_setback(monkeypatch, "war", chance=0, buildings_lost=1)
+    monkeypatch.setattr(game, "roll_lifespans", lambda player: [("farm", 1), ("house", 3)])
+    ending = game.play_out_years(make_player(food=2 * config.FOOD_PER_EXTRA_YEAR))
+    farm, house = [event.fallen[0] for event in ending.events]
+    assert (farm.name, farm.fades_from, house.name, house.fades_from) == ("farm", 2, "house", 3)
+    assert [event.year for event in ending.events] == [3, 6]
+
+
+def test_war_takes_the_years_buildings_had_left(monkeypatch):
+    set_year_setback(monkeypatch, "war", chance=1, buildings_lost=2)
+    monkeypatch.setattr(game, "roll_lifespans", lambda player: [("hall", 6), ("hall", 7)])
+    ending = game.play_out_years(make_player())
+    assert [(event.year, event.cause) for event in ending.events] == [(1, "war")]
+    assert ending.setback_years == 5 + 7
+    assert ending.lasted == 1
+
+
+@pytest.mark.parametrize("cause", config.YEAR_SETBACKS)
+def test_science_still_protects_after_the_last_turn(monkeypatch, cause):
+    set_year_setback(monkeypatch, cause, chance=1, buildings_lost=1)
+    expert = make_player(science=max(config.SCIENCE_TIERS), hall=1)
+    is_blocked = any(cause in tier["blocks"] for tier in config.SCIENCE_TIERS.values())
+    assert (game.play_out_years(expert).setback_years == 0) == is_blocked
+
+
+def test_every_building_falls_exactly_once():
+    player = make_player(farm=20, house=10, monument=3)
+    ending = game.play_out_years(player)
+    fallen = [building.name for event in ending.events for building in event.fallen]
+    assert sorted(fallen) == ["farm"] * 20 + ["house"] * 10 + ["monument"] * 3
 
 
 def test_years_cannot_be_negative():
     player = make_player()
     player.unpaid_food = 4
-    assert game.years_lasted(player, []) == 0
+    assert game.play_out_years(player).lasted == 0

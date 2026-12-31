@@ -1,5 +1,7 @@
 """Play the game in the terminal. Run with: uv run play_text.py"""
 
+from collections import Counter
+
 import best_score
 import config
 import game
@@ -14,6 +16,14 @@ def show_heading(text):
 def describe(amounts):
     """Turn {"wood": 2, "stone": 1} into "2 wood, 1 stone"."""
     return ", ".join(f"{amount} {name}" for name, amount in amounts.items())
+
+
+def describe_event(event):
+    """Say what fell in one of the years after the last turn."""
+    if event.cause == "age":
+        return f"Year {max(0, event.year)}: a {event.fallen[0].name} falls"
+    lost = describe(Counter(building.name for building in event.fallen))
+    return f"Year {max(0, event.year)}: {event.cause.upper()}! You lose {lost}."
 
 
 def show_player(player):
@@ -100,17 +110,17 @@ def show_ending(player):
 
     Return the years it lasted.
     """
-    lifespans = game.roll_lifespans(player)
-    for building, _, year in game.fall_times(player, lifespans):
-        print(f"  Year {max(0, year)}: a {building} falls")
+    ending = game.play_out_years(player)
+    for event in ending.events:
+        print(f"  {describe_event(event)}")
     print()
-    print(f"  Years from buildings    {game.building_years(lifespans):>4}")
+    print(f"  Years from buildings    {ending.building_years:>4}")
     print(f"  Years from science      {game.science_years(player):>4}")
     print(f"  Years from stored food  {game.food_years(player):>4}")
     print(f"  Years lost to hunger    {-game.hunger_years(player):>4}")
-    lasted = game.years_lasted(player, lifespans)
-    print(f"  Years it lasted         {lasted:>4}")
-    return lasted
+    print(f"  Years lost to setbacks  {-ending.setback_years:>4}")
+    print(f"  Years it lasted         {ending.lasted:>4}")
+    return ending.lasted
 
 
 def show_best(lasted):

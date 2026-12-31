@@ -7,6 +7,7 @@ TOTAL_TURNS = 15
 MOST_EXTRA_TURNS = 3  # without a limit, a rich town could play forever
 STARTING_FOOD = 2
 FOOD_PER_TURN = 1
+BUILDINGS_PER_EXTRA_FOOD = 5  # every 5 buildings need 1 more food each turn
 YEARS_LOST_PER_UNPAID_FOOD = 1
 FOOD_PER_EXTRA_YEAR = 5
 BEST_SCORE_FILE = "best_score.txt"  # delete this file to reset your best score
@@ -159,6 +160,15 @@ SETBACK_CHANCES = {
 }
 STORM_HOUSES_LOST = 1
 
+# What can strike in each year after the last turn. At most one happens per year.
+#   chance:         how likely it is every year
+#   buildings_lost: how many standing buildings it destroys, at random
+YEAR_SETBACKS = {
+    "storm": {"chance": 1 / 20, "buildings_lost": 1},
+    "earthquake": {"chance": 1 / 50, "buildings_lost": 1},
+    "war": {"chance": 1 / 50, "buildings_lost": 3},
+}
+
 # How wide the headings are in the terminal version.
 LINE_WIDTH = 50
 
@@ -174,9 +184,9 @@ TURN_POSITION = (20, 20)
 BEST_POSITION = (492, 26)
 RESOURCES_POSITION = (20, 66)
 RESOURCE_WIDTH = 118
-MESSAGES_POSITION = (20, 494)
+MESSAGES_POSITION = (20, 490)
 MESSAGES_SHOWN = 8
-START_OVER_POSITION = (20, 656)
+START_OVER_POSITION = (20, 676)
 
 TABS = ["game", "rules"]
 TABS_POSITION = (770, 16)
@@ -189,7 +199,7 @@ BUTTON_SIZE = (310, 36)
 BUTTON_GAP = 6
 
 # The panel that counts your buildings.
-COUNTS_POSITION = (670, 494)
+COUNTS_POSITION = (670, 490)
 COUNTS_COLUMN_WIDTH = 160
 COUNTS_ROWS = 4
 

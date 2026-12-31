@@ -28,6 +28,35 @@ class GameState:
     turn: int = 1
 
 
+@dataclass(eq=False)
+class AgingBuilding:
+    """One building after the last turn, and how it is wearing out."""
+
+    name: str
+    lifespan: int
+    years_left: int
+    fades_from: int | None = None  # the year it started to fade
+
+
+@dataclass
+class Event:
+    """Buildings falling in one year, either from age or from a setback."""
+
+    year: int
+    cause: str  # "age", or the name of a setback
+    fallen: list[AgingBuilding]
+
+
+@dataclass
+class Ending:
+    """Everything that happens after the last turn."""
+
+    events: list[Event]
+    building_years: int  # what the buildings would have lasted without setbacks
+    setback_years: int  # what the setbacks took away
+    lasted: int  # how long the civilization lasted, which is the final score
+
+
 # Starting and ending the game
 
 
@@ -75,11 +104,6 @@ def roll_lifespans(player):
     return sorted(lifespans, key=lambda lifespan: lifespan[1])
 
 
-def building_years(lifespans):
-    """Return the years that all the buildings add together."""
-    return sum(years for _, years in lifespans)
-
-
 def science_years(player):
     """Return the years a player gets for the science tiers they reached."""
     return config.YEARS_PER_TIER * len(reached_tiers(player))
@@ -100,23 +124,43 @@ def extra_years(player):
     return science_years(player) + food_years(player) - hunger_years(player)
 
 
-def years_lasted(player, lifespans):
-    """Return how many years the civilization lasts, which is the final score."""
-    return max(0, building_years(lifespans) + extra_years(player))
+def play_out_years(player):
+    """Decide everything that happens after the last turn, and return the Ending.
 
-
-def fall_times(player, lifespans):
-    """Return (building, year it starts to fade, year it falls) for each building.
-
-    Extra years come first, while the whole town still stands. After hunger the
-    first years can be below zero, which means they don't count.
+    Extra years come first, while the whole town still stands. Then buildings
+    fade one at a time. After hunger the first years can be below zero, which
+    means they don't count.
     """
-    times = []
-    year = extra_years(player)
-    for building, years in lifespans:
-        times.append((building, year, year + years))
-        year += years
-    return times
+    standing = [AgingBuilding(name, years, years) for name, years in roll_lifespans(player)]
+    building_years = sum(building.lifespan for building in standing)
+    setback_years = 0
+    events = []
+
+    year = min(0, extra_years(player))
+    years_before_fading = max(0, extra_years(player))
+    while years_before_fading > 0 or standing:
+        if years_before_fading > 0:
+            years_before_fading -= 1
+        else:
+            fading = standing[0]
+            if fading.fades_from is None:
+                fading.fades_from = year
+            fading.years_left -= 1
+        year += 1
+
+        if standing and standing[0].years_left <= 0:
+            events.append(Event(year, "age", [standing.pop(0)]))
+
+        setback = roll_year_setback(player)
+        if setback and standing:
+            count = min(config.YEAR_SETBACKS[setback]["buildings_lost"], len(standing))
+            fallen = random.sample(standing, count)
+            for building in fallen:
+                standing.remove(building)
+                setback_years += building.years_left
+            events.append(Event(year, setback, fallen))
+
+    return Ending(events, building_years, setback_years, lasted=max(0, year))
 
 
 def lose_building(player, building):
@@ -148,11 +192,23 @@ def is_protected(player, setback):
 # Setbacks
 
 
+def pick_setback(chances):
+    """Return one of the setbacks in `chances`, or None if nothing happens."""
+    names = [*chances, None]
+    weights = [*chances.values(), 1 - sum(chances.values())]
+    return random.choices(names, weights)[0]
+
+
 def roll_setback():
     """Return the name of this turn's setback, or None if nothing happens."""
-    names = [*config.SETBACK_CHANCES, None]
-    chances = [*config.SETBACK_CHANCES.values(), 1 - sum(config.SETBACK_CHANCES.values())]
-    return random.choices(names, chances)[0]
+    return pick_setback(config.SETBACK_CHANCES)
+
+
+def roll_year_setback(player):
+    """Return what strikes the player this year after the last turn, or None."""
+    chances = {name: setback["chance"] for name, setback in config.YEAR_SETBACKS.items()}
+    setback = pick_setback(chances)
+    return None if is_protected(player, setback) else setback
 
 
 def apply_setback(player, setback):
@@ -221,8 +277,12 @@ def collect_bonuses(player):
 
 
 def food_needed(player):
-    """Return how much food the player's people need each turn."""
-    needed = config.FOOD_PER_TURN
+    """Return how much food the player's people need each turn.
+
+    A bigger town needs more, on top of what each house needs.
+    """
+    total_buildings = sum(player.buildings.values())
+    needed = config.FOOD_PER_TURN + total_buildings // config.BUILDINGS_PER_EXTRA_FOOD
     for name, count in player.buildings.items():
         needed += building_settings(player, name)["food_needed"] * count
     return needed

@@ -11,8 +11,8 @@ You start with 2 food and nothing else.
 2. **Roll:** roll two six-sided dice and add them up.
 3. **Collect:** take 3 of the resource your total pays, plus whatever your
    buildings give you.
-4. **Feed your people:** pay 1 food, plus 1 for each house. Lose 1 year for each
-   food you can't pay.
+4. **Feed your people:** pay 1 food, plus 1 for each house, plus 1 for every 5
+   buildings of any kind. Lose 1 year for each food you can't pay.
 5. **Build:** buy as many buildings as you can afford. If you couldn't pay all
    your food this turn, you can only build farms.
 
@@ -79,11 +79,23 @@ at a time, starting with the ones that won't last long. Each building's years ar
 picked at random from its range, and the next one only starts to fade when the
 last one has gone.
 
+Setbacks can still strike in each of those years, and there can be a war too. The
+buildings they destroy, picked at random, lose all the years they had left.
+
+| Setback after the last turn | Chance each year | What you lose |
+| --------------------------- | ---------------- | ------------- |
+| Storm                       | 1 in 20          | 1 building    |
+| Earthquake                  | 1 in 50          | 1 building    |
+| War                         | 1 in 50          | 3 buildings   |
+
+Science 15 protects you from storms and earthquakes here too, but not from war.
+
 Your score is how many years your civilization lasts:
 
 - the years from all your buildings
 - plus 1 for each science level you reached
 - plus 1 for every 5 food you have left
 - minus 1 for each food you couldn't pay during the game
+- minus the years that setbacks took from your buildings
 
 Other leftover resources are worth nothing, and your score can't go below zero.

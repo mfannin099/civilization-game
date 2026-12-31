@@ -34,6 +34,8 @@ after the last turn, not points.
 - Each building's years are rolled at random from a range, like 1 to 2 for a farm
   or 5 to 7 for a hall.
 - Leftover food and science levels add years. Going hungry takes years away.
+- Storms, earthquakes and wars still strike in those years. Each one destroys
+  buildings, along with the years they had left.
 - The window shows the years passing while the town fades back to grass, one
   building at a time.
 
