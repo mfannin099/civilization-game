@@ -53,27 +53,69 @@ def is_over(state):
     return state.turn > config.TOTAL_TURNS
 
 
-def building_points(player):
-    """Return the points a player's buildings are worth."""
-    points = 0
+# How long the civilization lasts
+
+
+def roll_lifespans(player):
+    """Pick how long each building lasts, and return them in the order they fall.
+
+    Each one is a (building, years) pair, with the shortest years first.
+    """
+    lifespans = []
     for name, count in player.buildings.items():
-        points += building_settings(player, name)["points"] * count
-    return points
+        fewest, most = building_settings(player, name)["years"]
+        for _ in range(count):
+            lifespans.append((name, random.randint(fewest, most)))
+    return sorted(lifespans, key=lambda lifespan: lifespan[1])
 
 
-def science_points(player):
-    """Return the points a player gets for the science tiers they reached."""
-    return config.POINTS_PER_TIER * len(reached_tiers(player))
+def building_years(lifespans):
+    """Return the years that all the buildings add together."""
+    return sum(years for _, years in lifespans)
 
 
-def hunger_points(player):
-    """Return the points a player loses for food they couldn't pay."""
-    return config.POINTS_LOST_PER_UNPAID_FOOD * player.unpaid_food
+def science_years(player):
+    """Return the years a player gets for the science tiers they reached."""
+    return config.YEARS_PER_TIER * len(reached_tiers(player))
 
 
-def final_score(player):
-    """Return the player's score. It can be below zero."""
-    return building_points(player) + science_points(player) - hunger_points(player)
+def food_years(player):
+    """Return the years a player gets for the food they have left."""
+    return player.resources["food"] // config.FOOD_PER_EXTRA_YEAR
+
+
+def hunger_years(player):
+    """Return the years a player loses for food they couldn't pay."""
+    return config.YEARS_LOST_PER_UNPAID_FOOD * player.unpaid_food
+
+
+def extra_years(player):
+    """Return the years from everything but buildings. It can be below zero."""
+    return science_years(player) + food_years(player) - hunger_years(player)
+
+
+def years_lasted(player, lifespans):
+    """Return how many years the civilization lasts, which is the final score."""
+    return max(0, building_years(lifespans) + extra_years(player))
+
+
+def fall_times(player, lifespans):
+    """Return (building, year it starts to fade, year it falls) for each building.
+
+    Extra years come first, while the whole town still stands. After hunger the
+    first years can be below zero, which means they don't count.
+    """
+    times = []
+    year = extra_years(player)
+    for building, years in lifespans:
+        times.append((building, year, year + years))
+        year += years
+    return times
+
+
+def lose_building(player, building):
+    """Take away one building that has fallen."""
+    player.buildings[building] -= 1
 
 
 # Science

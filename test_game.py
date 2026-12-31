@@ -237,18 +237,45 @@ def test_roll_setback_follows_the_chances(monkeypatch):
     assert game.roll_setback() is None
 
 
-# Scoring
+# How long the civilization lasts
 
 
-def test_final_score_adds_points_and_subtracts_hunger():
-    player = make_player(monument=1, hall=2, science=min(config.SCIENCE_TIERS))
-    player.unpaid_food = 3
-    buildings = config.BUILDINGS["monument"]["points"] + 2 * config.BUILDINGS["hall"]["points"]
-    hunger = 3 * config.POINTS_LOST_PER_UNPAID_FOOD
-    assert game.final_score(player) == buildings + config.POINTS_PER_TIER - hunger
+@pytest.mark.parametrize("name", config.BUILDINGS)
+def test_each_building_lasts_within_its_range(name):
+    player = make_player(**{name: 200})
+    fewest, most = config.BUILDINGS[name]["years"]
+    rolled = {years for _, years in game.roll_lifespans(player)}
+    assert rolled == set(range(fewest, most + 1))
 
 
-def test_final_score_can_be_negative():
+def test_every_building_falls_shortest_first():
+    player = make_player(monument=1, farm=3, hall=2)
+    lifespans = game.roll_lifespans(player)
+    names = [name for name, _ in lifespans]
+    assert sorted(names) == ["farm"] * 3 + ["hall"] * 2 + ["monument"]
+    assert lifespans == sorted(lifespans, key=lambda lifespan: lifespan[1])
+
+
+def test_years_add_up():
+    player = make_player(food=3 * config.FOOD_PER_EXTRA_YEAR, science=min(config.SCIENCE_TIERS))
+    player.unpaid_food = 2
+    extra = 3 + config.YEARS_PER_TIER - 2 * config.YEARS_LOST_PER_UNPAID_FOOD
+    assert game.years_lasted(player, [("farm", 1), ("hall", 6)]) == 7 + extra
+
+
+def test_leftover_food_only_counts_in_full_years():
+    assert game.food_years(make_player(food=config.FOOD_PER_EXTRA_YEAR - 1)) == 0
+    assert game.food_years(make_player(food=config.FOOD_PER_EXTRA_YEAR)) == 1
+
+
+def test_buildings_fall_one_after_another():
+    player = make_player(food=2 * config.FOOD_PER_EXTRA_YEAR)
+    lifespans = [("farm", 1), ("house", 3)]
+    assert game.fall_times(player, lifespans) == [("farm", 2, 3), ("house", 3, 6)]
+    assert game.years_lasted(player, lifespans) == 6
+
+
+def test_years_cannot_be_negative():
     player = make_player()
     player.unpaid_food = 4
-    assert game.final_score(player) < 0
+    assert game.years_lasted(player, []) == 0

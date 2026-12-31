@@ -1,7 +1,7 @@
 # Rules
 
-Roll dice, collect resources and build. You have 15 turns to score as many
-points as you can.
+Roll dice, collect resources and build. You have 15 turns to build a civilization
+that lasts as many years as it can.
 
 You start with 2 food and nothing else.
 
@@ -11,7 +11,7 @@ You start with 2 food and nothing else.
 2. **Roll:** roll two six-sided dice and add them up.
 3. **Collect:** take 3 of the resource your total pays, plus whatever your
    buildings give you.
-4. **Feed your people:** pay 1 food, plus 1 for each house. Lose 1 point for each
+4. **Feed your people:** pay 1 food, plus 1 for each house. Lose 1 year for each
    food you can't pay.
 5. **Build:** buy as many buildings as you can afford. If you couldn't pay all
    your food this turn, you can only build farms.
@@ -29,25 +29,26 @@ You start with 2 food and nothing else.
 
 ## Buildings
 
-| Building     | Cost            | You must own      | What it does                                      |
-| ------------ | --------------- | ----------------- | ------------------------------------------------- |
-| Farm         | 2 wood          |                   | +1 food every turn                                |
-| House        | 2 wood, 1 stone |                   | +1 to what each roll pays, but needs 1 food every turn |
-| Library      | 4 stone, 1 gold |                   | +1 science every turn                             |
-| Lumber mill  | 4 stone         |                   | +1 wood every turn                                |
-| Stone quarry | 3 wood          | 2 farms, 3 houses | +2 stone every turn                               |
-| Gold mine    | 3 wood, 2 stone | 4 farms, 6 houses | +2 gold every turn                                |
-| Hall         | 4 wood, 1 gold  |                   | 2 points                                          |
-| Monument     | 6 stone, 4 gold |                   | 5 points                                          |
+| Building     | Cost            | You must own      | Each turn            | Lasts         |
+| ------------ | --------------- | ----------------- | -------------------- | ------------- |
+| Farm         | 2 wood          |                   | +1 food              | 1 to 2 years  |
+| House        | 2 wood, 1 stone |                   | +1 to roll, -1 food  | 2 to 4 years  |
+| Library      | 4 stone, 1 gold |                   | +1 science           | 3 to 5 years  |
+| Lumber mill  | 4 stone         |                   | +1 wood              | 1 to 3 years  |
+| Stone quarry | 3 wood          | 2 farms, 3 houses | +2 stone             | 2 to 4 years  |
+| Gold mine    | 3 wood, 2 stone | 4 farms, 6 houses | +2 gold              | 2 to 4 years  |
+| Hall         | 4 wood, 1 gold  |                   |                      | 5 to 7 years  |
+| Monument     | 6 stone, 4 gold |                   |                      | 8 to 12 years |
 
 - You can build several of the same kind.
+- Each house adds 1 to what every roll pays, but needs 1 food every turn.
 - A new building starts working on your next turn.
 - You only need the farms and houses for a quarry or mine when you build it. You
   keep them, and losing one later doesn't matter.
 
 ## Science
 
-You never spend science. Reaching a level gives you 1 point and an upgrade that
+You never spend science. Reaching a level gives you 1 year and an upgrade that
 lasts for the rest of the game, including for buildings you already own.
 
 | Science | Upgrade                                 |
@@ -55,8 +56,8 @@ lasts for the rest of the game, including for buildings you already own.
 | 5       | Farms give +2 food each, up from +1     |
 | 10      | Houses add +2 to each roll, up from +1  |
 | 15      | Storms and earthquakes can't hurt you   |
-| 20      | Halls are worth 3 points, up from 2     |
-| 25      | Monuments are worth 8 points, up from 5 |
+| 20      | Halls last 7 to 9 years, up from 5 to 7 |
+| 25      | Monuments last 12 to 16 years, up from 8 to 12 |
 
 ## Setbacks
 
@@ -69,12 +70,18 @@ lasts for the rest of the game, including for buildings you already own.
 At most one setback happens per turn. If you have nothing to lose, you lose
 nothing.
 
-## Scoring
+## The ending
 
-Add these up after turn 15:
+After turn 15 you stop building, and time does the rest. Your buildings fall one
+at a time, starting with the ones that won't last long. Each building's years are
+picked at random from its range, and the next one only starts to fade when the
+last one has gone.
 
-- the points from your buildings
+Your score is how many years your civilization lasts:
+
+- the years from all your buildings
 - plus 1 for each science level you reached
+- plus 1 for every 5 food you have left
 - minus 1 for each food you couldn't pay during the game
 
-Leftover resources are worth nothing, and your score can go below zero.
+Other leftover resources are worth nothing, and your score can't go below zero.

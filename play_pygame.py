@@ -15,6 +15,7 @@ PROMPTS = {
     "roll": "Time to roll",
     "pick": "Pick a resource",
     "build": "Build something?",
+    "ending": "The years go by...",
     "over": "Game over",
 }
 
@@ -32,6 +33,9 @@ class Table:
     step: str = "roll"
     plots: list = field(default_factory=empty_plots)
     messages: list = field(default_factory=list)
+    lifespans: list = field(default_factory=list)
+    falls: list = field(default_factory=list)
+    year: float = 0
     tab: str = "game"
     scroll: int = 0
 
@@ -90,7 +94,7 @@ def feed(table):
     needed = game.food_needed(table.player)
     short = game.feed(table.player)
     if short:
-        lost = short * config.POINTS_LOST_PER_UNPAID_FOOD
+        lost = short * config.YEARS_LOST_PER_UNPAID_FOOD
         table.messages.append(
             f"Your people need {needed} food. You're {short} short: -{lost} to your score"
         )
@@ -108,13 +112,43 @@ def build(table, building):
 
 
 def end_turn(table):
-    """Start the next turn, or show the score if that was the last one."""
+    """Start the next turn, or let the years go by if that was the last one."""
     game.end_turn(table.state)
     if game.is_over(table.state):
-        table.step = "over"
-        table.messages = score_lines(table.player)
+        start_ending(table)
     else:
         start_turn(table)
+
+
+def start_ending(table):
+    """Decide when each building will fall, and start the clock."""
+    player = table.player
+    table.step = "ending"
+    table.lifespans = game.roll_lifespans(player)
+    table.falls = game.fall_times(player, table.lifespans)
+
+    extra = game.extra_years(player)
+    table.year = min(0, extra)
+    if extra > 0:
+        table.messages = [f"Years before anything fades, from food and science: {extra}"]
+    elif extra < 0:
+        table.messages = [f"Years lost to hunger: {-extra}"]
+    else:
+        table.messages = []
+
+
+def pass_time(table, seconds):
+    """Move the years on, and take away any building whose time has come."""
+    table.year += seconds * config.YEARS_PER_SECOND
+    while table.falls and table.year >= table.falls[0][2]:
+        building, _, year = table.falls.pop(0)
+        game.lose_building(table.player, building)
+        update_plots(table)
+        table.messages.append(f"Year {max(0, year)}: a {building} falls")
+
+    if not table.falls and table.year >= game.years_lasted(table.player, table.lifespans):
+        table.step = "over"
+        table.messages = score_lines(table)
 
 
 def start_over(table):
@@ -124,14 +158,31 @@ def start_over(table):
     start_turn(table)
 
 
-def score_lines(player):
-    """Return where the player's points came from, then the total."""
+def score_lines(table):
+    """Return where the civilization's years came from, then the total."""
+    player = table.player
     return [
-        f"Points from buildings: {game.building_points(player)}",
-        f"Points from science: {game.science_points(player)}",
-        f"Points lost to hunger: {game.hunger_points(player)}",
-        f"Final score: {game.final_score(player)}",
+        f"Years from buildings: {game.building_years(table.lifespans)}",
+        f"Years from science: {game.science_years(player)}",
+        f"Years from stored food: {game.food_years(player)}",
+        f"Years lost to hunger: {game.hunger_years(player)}",
+        f"Years your civilization lasted: {game.years_lasted(player, table.lifespans)}",
     ]
+
+
+def last_plot(plots, building):
+    """Return the plot furthest from the middle that has this building."""
+    return max(index for index, name in enumerate(plots) if name == building)
+
+
+def fading_plot(table):
+    """Return the plot that is fading and how faded it is, from 0 to 1, or None."""
+    if table.step != "ending" or not table.falls:
+        return None
+    building, start, end = table.falls[0]
+    if table.year < start:
+        return None
+    return last_plot(table.plots, building), (table.year - start) / (end - start)
 
 
 def update_plots(table):
@@ -142,7 +193,7 @@ def update_plots(table):
     plots = table.plots
     for name, count in table.player.buildings.items():
         while plots.count(name) > count:
-            plots[plots.index(name)] = None
+            plots[last_plot(plots, name)] = None
         while plots.count(name) < count and None in plots:
             plots[plots.index(None)] = name
 
@@ -158,7 +209,9 @@ def get_choices(table):
         return config.RESOURCES
     if table.step == "build":
         return [*game.available_buildings(table.player), "end turn"]
-    return ["start over"]
+    if table.step == "over":
+        return ["start over"]
+    return []
 
 
 def make_choice(table, choice):
@@ -223,9 +276,11 @@ def draw_text(screen, font, text, position, color=config.TEXT_COLOR):
 
 
 def draw_top(screen, fonts, table):
-    """Draw the turn number and the player's resources."""
-    turn = min(table.state.turn, config.TOTAL_TURNS)
-    heading = f"Turn {turn} of {config.TOTAL_TURNS}"
+    """Draw the turn or the year, and the player's resources."""
+    heading = f"Turn {table.state.turn} of {config.TOTAL_TURNS}"
+    if table.step in ("ending", "over"):
+        lasted = game.years_lasted(table.player, table.lifespans)
+        heading = f"Year {min(max(0, int(table.year)), lasted)}"
     draw_text(screen, fonts["heading"], heading, config.TURN_POSITION)
 
     left, top = config.RESOURCES_POSITION
@@ -287,7 +342,7 @@ def draw(screen, fonts, rules, table):
         rules_page.draw_rules(screen, rules, table.scroll)
     else:
         draw_top(screen, fonts, table)
-        town.draw_town(screen, table.plots)
+        town.draw_town(screen, table.plots, fading_plot(table))
         draw_buttons(screen, fonts, table)
         draw_counts(screen, fonts, table)
         draw_messages(screen, fonts, table)
@@ -320,7 +375,9 @@ def main():
                 table.scroll = rules_page.limit_scroll(rules, scroll)
 
         draw(screen, fonts, rules, table)
-        clock.tick(config.FRAMES_PER_SECOND)
+        seconds = clock.tick(config.FRAMES_PER_SECOND) / 1000
+        if table.step == "ending" and table.tab == "game":
+            pass_time(table, seconds)
 
     pygame.quit()
 

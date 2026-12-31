@@ -25,6 +25,18 @@ Keep the numbers easy to change: they all live in `config.py`. When a number
 changes, update `rules.md` and `config.py` together. When a rule changes, update
 `rules.md` and `game.py` together.
 
+## The ending
+
+The goal is a civilization that lasts. The score is how many years it stands
+after turn 15, not points.
+
+- Buildings fall one at a time, shortest-lived first. Each one adds its own years.
+- Each building's years are rolled at random from a range, like 1 to 2 for a farm
+  or 5 to 7 for a hall.
+- Leftover food and science levels add years. Going hungry takes years away.
+- The window shows the years passing while the town fades back to grass, one
+  building at a time.
+
 ## Planned: bots
 
 The game is single player for now. Later it will most likely be one person
@@ -50,7 +62,8 @@ Don't build the bots until I ask.
 5. Teach me pygame basics in a separate practice file: a window, a shape and a
    click.
 6. Build the pygame version of the game, reusing the same rules.
-7. Extras we choose together, such as good events, a map, or bots to test
+7. Score by how many years the civilization lasts, and show the town fading away.
+8. Extras we choose together, such as good events, a map, or bots to test
    balance.
 
 ## Structure

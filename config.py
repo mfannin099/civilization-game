@@ -6,7 +6,8 @@ When you change something here, update rules.md to match.
 TOTAL_TURNS = 15
 STARTING_FOOD = 2
 FOOD_PER_TURN = 1
-POINTS_LOST_PER_UNPAID_FOOD = 1
+YEARS_LOST_PER_UNPAID_FOOD = 1
+FOOD_PER_EXTRA_YEAR = 5
 RESOURCES = ["food", "wood", "stone", "gold", "science"]
 
 DICE_PER_ROLL = 2
@@ -34,7 +35,7 @@ RESOURCE_FOR_TOTAL = {
 #   per_turn: resources it gives you every turn
 #   per_roll: how much it adds to what each roll pays
 #   food_needed: extra food your people need every turn
-#   points:   what it is worth at the end
+#   years:    the fewest and most years it can last after the game
 # Give a new building a shape too, in BUILDING_SHAPES near the end of this file.
 BUILDINGS = {
     "farm": {
@@ -43,7 +44,7 @@ BUILDINGS = {
         "per_turn": {"food": 1},
         "per_roll": 0,
         "food_needed": 0,
-        "points": 0,
+        "years": (1, 2),
     },
     "house": {
         "cost": {"wood": 2, "stone": 1},
@@ -51,7 +52,7 @@ BUILDINGS = {
         "per_turn": {},
         "per_roll": 1,
         "food_needed": 1,
-        "points": 0,
+        "years": (2, 4),
     },
     "library": {
         "cost": {"stone": 4, "gold": 1},
@@ -59,7 +60,7 @@ BUILDINGS = {
         "per_turn": {"science": 1},
         "per_roll": 0,
         "food_needed": 0,
-        "points": 0,
+        "years": (3, 5),
     },
     "monument": {
         "cost": {"stone": 6, "gold": 4},
@@ -67,7 +68,7 @@ BUILDINGS = {
         "per_turn": {},
         "per_roll": 0,
         "food_needed": 0,
-        "points": 5,
+        "years": (8, 12),
     },
     "hall": {
         "cost": {"wood": 4, "gold": 1},
@@ -75,7 +76,7 @@ BUILDINGS = {
         "per_turn": {},
         "per_roll": 0,
         "food_needed": 0,
-        "points": 2,
+        "years": (5, 7),
     },
     "lumber mill": {
         "cost": {"stone": 4},
@@ -83,7 +84,7 @@ BUILDINGS = {
         "per_turn": {"wood": 1},
         "per_roll": 0,
         "food_needed": 0,
-        "points": 0,
+        "years": (1, 3),
     },
     "stone quarry": {
         "cost": {"wood": 3},
@@ -91,7 +92,7 @@ BUILDINGS = {
         "per_turn": {"stone": 2},
         "per_roll": 0,
         "food_needed": 0,
-        "points": 0,
+        "years": (2, 4),
     },
     "gold mine": {
         "cost": {"wood": 3, "stone": 2},
@@ -99,7 +100,7 @@ BUILDINGS = {
         "per_turn": {"gold": 2},
         "per_roll": 0,
         "food_needed": 0,
-        "points": 0,
+        "years": (2, 4),
     },
 }
 
@@ -110,7 +111,7 @@ HUNGRY_CAN_BUILD = ["farm"]
 #   upgrades: building settings that replace the ones in BUILDINGS
 #   blocks:   setbacks that can no longer hurt you
 #   text:     what to tell the player, so keep it in step with the numbers
-POINTS_PER_TIER = 1
+YEARS_PER_TIER = 1
 SCIENCE_TIERS = {
     5: {
         "upgrades": {"farm": {"per_turn": {"food": 2}}},
@@ -128,14 +129,14 @@ SCIENCE_TIERS = {
         "text": "Storms and earthquakes can't hurt you",
     },
     20: {
-        "upgrades": {"hall": {"points": 3}},
+        "upgrades": {"hall": {"years": (7, 9)}},
         "blocks": [],
-        "text": "Halls are worth 3 points",
+        "text": "Halls last 7 to 9 years",
     },
     25: {
-        "upgrades": {"monument": {"points": 8}},
+        "upgrades": {"monument": {"years": (12, 16)}},
         "blocks": [],
-        "text": "Monuments are worth 8 points",
+        "text": "Monuments last 12 to 16 years",
     },
 }
 
@@ -163,7 +164,7 @@ RESOURCES_POSITION = (20, 66)
 RESOURCE_WIDTH = 118
 MESSAGES_POSITION = (20, 494)
 MESSAGES_SHOWN = 8
-START_OVER_POSITION = (20, 610)
+START_OVER_POSITION = (20, 634)
 
 TABS = ["game", "rules"]
 TABS_POSITION = (770, 16)
@@ -205,6 +206,7 @@ TILE_HEIGHT = 45
 LAND_THICKNESS = 0.35
 GRASS_COLORS = [(118, 166, 88), (110, 158, 82)]
 SOIL_COLOR = (138, 102, 72)
+YEARS_PER_SECOND = 3  # how fast time passes after the last turn
 TREE_EVERY = 3  # one in this many empty tiles has a tree
 
 # What each building looks like: a color for the ground, and blocks to put on it.

@@ -88,8 +88,20 @@ def draw_tile(picture, column, row, building, has_tree):
         draw_block(picture, column, row, block)
 
 
-def draw_town(screen, plots):
-    """Draw the whole town. `plots` lists what is on each tile, from the middle out."""
+def draw_fading_tile(picture, column, row, building, has_tree, faded):
+    """Draw a tile part way between its building (0) and bare land (1)."""
+    draw_tile(picture, column, row, None, has_tree)
+    with_building = picture.copy()
+    draw_tile(with_building, column, row, building, has_tree)
+    with_building.set_alpha(int(255 * (1 - faded)))
+    picture.blit(with_building, (0, 0))
+
+
+def draw_town(screen, plots, fading=None):
+    """Draw the whole town. `plots` lists what is on each tile, from the middle out.
+
+    `fading` is a plot that is fading away and how faded it is, or None.
+    """
     width, height = config.TOWN_SIZE
     picture = pygame.Surface((width * SMOOTHING, height * SMOOTHING))
     picture.fill(config.BACKGROUND_COLOR)
@@ -106,6 +118,9 @@ def draw_town(screen, plots):
     tiles.sort(key=lambda tile: sum(tile[1]))
     for index, (column, row) in tiles:
         has_tree = index % config.TREE_EVERY == 0
-        draw_tile(picture, column, row, plots[index], has_tree)
+        if fading and index == fading[0]:
+            draw_fading_tile(picture, column, row, plots[index], has_tree, fading[1])
+        else:
+            draw_tile(picture, column, row, plots[index], has_tree)
 
     screen.blit(pygame.transform.smoothscale(picture, config.TOWN_SIZE), config.TOWN_POSITION)

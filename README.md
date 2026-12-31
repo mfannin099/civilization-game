@@ -1,7 +1,8 @@
 # Civilization Dice Game
 
 A small single-player dice game in Python. Roll dice, collect resources, feed
-your people and build. You have 15 turns to get the highest score you can.
+your people and build. You have 15 turns to build a civilization that lasts as
+many years as it can.
 
 The game is being built one version at a time. See [rules.md](rules.md) for the
 full rules and `CLAUDE.md` for the version plan.

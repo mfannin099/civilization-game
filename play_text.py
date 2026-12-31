@@ -84,19 +84,24 @@ def feed_step(player):
     needed = game.food_needed(player)
     short = game.feed(player)
     if short:
-        lost = short * config.POINTS_LOST_PER_UNPAID_FOOD
+        lost = short * config.YEARS_LOST_PER_UNPAID_FOOD
         print(f"  Your people need {needed} food. You're {short} short: -{lost} to your score")
         print(f"  While they're hungry, you can only build: {', '.join(config.HUNGRY_CAN_BUILD)}")
     else:
         print(f"  Your people eat {needed} food")
 
 
-def show_score(player):
-    """Print where the player's points came from, then the total."""
-    print(f"  Points from buildings  {game.building_points(player):>4}")
-    print(f"  Points from science    {game.science_points(player):>4}")
-    print(f"  Points lost to hunger  {-game.hunger_points(player):>4}")
-    print(f"  Final score            {game.final_score(player):>4}")
+def show_ending(player):
+    """Print each building falling, then how long the civilization lasted."""
+    lifespans = game.roll_lifespans(player)
+    for building, _, year in game.fall_times(player, lifespans):
+        print(f"  Year {max(0, year)}: a {building} falls")
+    print()
+    print(f"  Years from buildings    {game.building_years(lifespans):>4}")
+    print(f"  Years from science      {game.science_years(player):>4}")
+    print(f"  Years from stored food  {game.food_years(player):>4}")
+    print(f"  Years lost to hunger    {-game.hunger_years(player):>4}")
+    print(f"  Years it lasted         {game.years_lasted(player, lifespans):>4}")
 
 
 def take_turn(player):
@@ -136,10 +141,10 @@ def main():
             take_turn(player)
         game.end_turn(state)
 
-    show_heading("Game over")
+    show_heading("The years go by")
     for player in state.players:
         show_player(player)
-        show_score(player)
+        show_ending(player)
 
 
 if __name__ == "__main__":
