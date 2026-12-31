@@ -106,8 +106,11 @@ def feed(table):
 
 def build(table, building):
     """Build something and put it in the town."""
+    turns_before = table.player.extra_turns
     game.build(table.player, building)
     table.messages.append(f"You built a {building}.")
+    if table.player.extra_turns > turns_before:
+        table.messages.append("You get an extra turn!")
     update_plots(table)
 
 
@@ -277,7 +280,7 @@ def draw_text(screen, font, text, position, color=config.TEXT_COLOR):
 
 def draw_top(screen, fonts, table):
     """Draw the turn or the year, and the player's resources."""
-    heading = f"Turn {table.state.turn} of {config.TOTAL_TURNS}"
+    heading = f"Turn {table.state.turn} of {game.total_turns(table.state)}"
     if table.step in ("ending", "over"):
         lasted = game.years_lasted(table.player, table.lifespans)
         heading = f"Year {min(max(0, int(table.year)), lasted)}"

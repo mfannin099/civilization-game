@@ -163,6 +163,36 @@ def test_cannot_build_when_one_required_building_short(name):
             game.build(player, name)
 
 
+def test_monuments_add_turns_up_to_the_limit():
+    state = game.new_game()
+    player = state.players[0]
+    for built in range(1, config.MOST_EXTRA_TURNS + 3):
+        player.resources.update(config.BUILDINGS["monument"]["cost"])
+        game.build(player, "monument")
+        extra = built * config.BUILDINGS["monument"]["extra_turns"]
+        added = min(extra, config.MOST_EXTRA_TURNS)
+        assert game.total_turns(state) == config.TOTAL_TURNS + added
+
+
+def test_extra_turns_are_played_and_kept():
+    state = game.new_game()
+    player = state.players[0]
+    player.resources.update(config.BUILDINGS["monument"]["cost"])
+    game.build(player, "monument")
+    game.lose_building(player, "monument")
+    state.turn = game.total_turns(state)
+    assert state.turn > config.TOTAL_TURNS
+    assert not game.is_over(state)
+    game.end_turn(state)
+    assert game.is_over(state)
+
+
+def test_ordinary_buildings_add_no_turns():
+    player = player_who_can_build("house")
+    game.build(player, "house")
+    assert player.extra_turns == 0
+
+
 def test_every_building_can_be_drawn():
     assert set(config.BUILDING_SHAPES) == set(config.BUILDINGS)
 

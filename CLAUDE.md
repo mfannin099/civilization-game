@@ -28,7 +28,7 @@ changes, update `rules.md` and `config.py` together. When a rule changes, update
 ## The ending
 
 The goal is a civilization that lasts. The score is how many years it stands
-after turn 15, not points.
+after the last turn, not points.
 
 - Buildings fall one at a time, shortest-lived first. Each one adds its own years.
 - Each building's years are rolled at random from a range, like 1 to 2 for a farm

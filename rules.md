@@ -42,6 +42,8 @@ You start with 2 food and nothing else.
 
 - You can build several of the same kind.
 - Each house adds 1 to what every roll pays, but needs 1 food every turn.
+- Each monument you build adds an extra turn to the game, up to 3. You keep the
+  turn even if you lose the monument.
 - A new building starts working on your next turn.
 - You only need the farms and houses for a quarry or mine when you build it. You
   keep them, and losing one later doesn't matter.
@@ -72,7 +74,7 @@ nothing.
 
 ## The ending
 
-After turn 15 you stop building, and time does the rest. Your buildings fall one
+After your last turn you stop building, and time does the rest. Your buildings fall one
 at a time, starting with the ones that won't last long. Each building's years are
 picked at random from its range, and the next one only starts to fade when the
 last one has gone.

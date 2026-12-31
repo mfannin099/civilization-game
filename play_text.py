@@ -58,9 +58,12 @@ def build_step(player):
         choice = ask_for_building(options)
         if choice is None:
             return
+        turns_before = player.extra_turns
         game.build(player, choice)
         print()
         print(f"  You built a {choice}.")
+        if player.extra_turns > turns_before:
+            print("  *** You get an extra turn! ***")
         show_player(player)
 
 
@@ -133,7 +136,7 @@ def main():
     print(f"You start with {config.STARTING_FOOD} food.")
 
     while not game.is_over(state):
-        show_heading(f"Turn {state.turn} of {config.TOTAL_TURNS}")
+        show_heading(f"Turn {state.turn} of {game.total_turns(state)}")
         setback = game.roll_setback()
         for player in state.players:
             if setback:

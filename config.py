@@ -4,6 +4,7 @@ When you change something here, update rules.md to match.
 """
 
 TOTAL_TURNS = 15
+MOST_EXTRA_TURNS = 3  # without a limit, a rich town could play forever
 STARTING_FOOD = 2
 FOOD_PER_TURN = 1
 YEARS_LOST_PER_UNPAID_FOOD = 1
@@ -36,6 +37,7 @@ RESOURCE_FOR_TOTAL = {
 #   per_roll: how much it adds to what each roll pays
 #   food_needed: extra food your people need every turn
 #   years:    the fewest and most years it can last after the game
+#   extra_turns: how many turns building it adds to the game
 # Give a new building a shape too, in BUILDING_SHAPES near the end of this file.
 BUILDINGS = {
     "farm": {
@@ -45,6 +47,7 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "years": (1, 2),
+        "extra_turns": 0,
     },
     "house": {
         "cost": {"wood": 2, "stone": 1},
@@ -53,6 +56,7 @@ BUILDINGS = {
         "per_roll": 1,
         "food_needed": 1,
         "years": (2, 4),
+        "extra_turns": 0,
     },
     "library": {
         "cost": {"stone": 4, "gold": 1},
@@ -61,6 +65,7 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "years": (3, 5),
+        "extra_turns": 0,
     },
     "monument": {
         "cost": {"stone": 6, "gold": 4},
@@ -69,6 +74,7 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "years": (8, 12),
+        "extra_turns": 1,
     },
     "hall": {
         "cost": {"wood": 4, "gold": 1},
@@ -77,6 +83,7 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "years": (5, 7),
+        "extra_turns": 0,
     },
     "lumber mill": {
         "cost": {"stone": 4},
@@ -85,6 +92,7 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "years": (1, 3),
+        "extra_turns": 0,
     },
     "stone quarry": {
         "cost": {"wood": 3},
@@ -93,6 +101,7 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "years": (2, 4),
+        "extra_turns": 0,
     },
     "gold mine": {
         "cost": {"wood": 3, "stone": 2},
@@ -101,6 +110,7 @@ BUILDINGS = {
         "per_roll": 0,
         "food_needed": 0,
         "years": (2, 4),
+        "extra_turns": 0,
     },
 }
 

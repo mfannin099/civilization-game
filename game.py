@@ -17,6 +17,7 @@ class Player:
     buildings: dict[str, int]
     unpaid_food: int = 0
     is_hungry: bool = False
+    extra_turns: int = 0
 
 
 @dataclass
@@ -48,9 +49,14 @@ def end_turn(state):
     state.turn += 1
 
 
+def total_turns(state):
+    """Return how many turns the game has, including any that were added."""
+    return config.TOTAL_TURNS + sum(player.extra_turns for player in state.players)
+
+
 def is_over(state):
     """Return True once every turn has been played."""
-    return state.turn > config.TOTAL_TURNS
+    return state.turn > total_turns(state)
 
 
 # How long the civilization lasts
@@ -268,3 +274,6 @@ def build(player, building):
     for resource, amount in config.BUILDINGS[building]["cost"].items():
         player.resources[resource] -= amount
     player.buildings[building] += 1
+
+    extra_turns = player.extra_turns + config.BUILDINGS[building]["extra_turns"]
+    player.extra_turns = min(extra_turns, config.MOST_EXTRA_TURNS)
